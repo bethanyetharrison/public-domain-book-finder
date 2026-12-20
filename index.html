@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Public Domain Book Finder</title>
+<meta name="claude:search" content="An interactive finder for public domain and soon-to-be public domain books worth republishing, adapting into other media or reselling. Visitors choose a path, public domain status and length or workload, then browse a ranked list with score bars for book market viability, adaptation potential, reader interest and hidden gem potential, open any book for ideas, and keep a shortlist to copy. Includes a guide to each score and a Ko-fi support link.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f191b);--ink:light-dark(#16201f,#eef2f0);--soft:light-dark(#56625f,#a7b3b0);
+--line:light-dark(#e1e6e5,#26363a);--card:light-dark(#ffffff,#152326);--chip:light-dark(#eef3f2,#1d2f33);--hi:color-mix(in srgb,var(--pc) 8%,var(--card));
+--hero:#14302f;--heroink:#f3efe6;--herosoft:#b9c9c4;--gold:#e0a83e;--goldink:#21190a;--pc:#b4532a;--acc:var(--pc);--mid:light-dark(#7a8b87,#7f918d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px)}
+h2{font-size:clamp(24px,3vw,34px)}
+a{color:inherit}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+header{background:var(--hero);color:var(--heroink)}
+.top{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
+.top p{margin:10px 0 0;max-width:60ch;color:var(--herosoft)}
+.kofi{display:inline-flex;align-items:center;gap:10px;background:var(--gold);color:var(--goldink);text-decoration:none;font-weight:600;padding:12px 18px;border-radius:999px;min-height:44px;flex:none}
+.kofi svg{width:22px;height:22px}
+.deco{margin-top:26px;height:96px}
+.deco svg{display:block;width:100%;height:100%}
+.paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin-top:24px}
+.path{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;text-align:start;border:2px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:var(--heroink);border-radius:14px;padding:12px 14px;cursor:pointer}
+.path .ic{grid-row:span 3;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff}
+.path .ic svg{width:24px;height:24px}
+.path b{font-weight:600;font-size:17px}
+.path small{font-size:13px;color:var(--herosoft);line-height:1.35}
+.path em{font-style:normal;font-size:13px;color:var(--herosoft);margin-top:4px}
+.path[aria-pressed=true]{background:var(--heroink);color:var(--hero);border-color:var(--heroink)}
+.path[aria-pressed=true] small,.path[aria-pressed=true] em{color:#3d5450}
+
+.tool{display:grid;gap:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
+.grp{display:grid;gap:4px}
+.grp[hidden]{display:none}
+.lab{font-size:13px;color:var(--soft);font-weight:600}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 12px;cursor:pointer;text-align:start;line-height:1.2}
+.seg button small{display:block;font-size:13px;color:var(--soft)}
+.seg button[aria-pressed=true]{background:var(--pc);color:#fff;border-color:var(--pc)}
+.seg button[aria-pressed=true] small{color:inherit;opacity:.9}
+main{background:linear-gradient(color-mix(in srgb,var(--pc) 7%,var(--bg)),var(--bg) 380px)}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.fields .q{grid-column:span 2}
+.fb{display:contents}
+.fbtn{display:grid;gap:2px;text-align:start;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 36px 7px 12px;cursor:pointer;position:relative;align-self:end}
+.fbtn small{font-size:13px;color:var(--soft);font-weight:600}
+.fbtn b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fbtn::after{content:"";position:absolute;right:14px;top:50%;width:8px;height:8px;border:solid var(--soft);border-width:0 2px 2px 0;transform:translateY(-70%) rotate(45deg)}
+.fbtn.on{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 8%,var(--card))}
+.fbtn.on b{font-weight:700;color:var(--pc)}
+#fd{border:0;padding:0;border-radius:18px;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 40px);background:var(--card);color:var(--ink)}
+#fd::backdrop{background:rgba(10,24,24,.55)}
+.fdl{display:grid;grid-template-rows:auto minmax(0,1fr) auto;max-height:calc(100dvh - 40px)}
+.fsel{display:flex;gap:16px}
+.check[hidden]{display:none}
+.check input{flex:none}
+.fdh{padding:20px 20px 12px;border-bottom:1px solid var(--line)}
+.fdh h3{font-size:24px}.fdh p{margin:6px 0 0;color:var(--soft);font-size:15px}
+.opts{overflow:auto;padding:12px 20px;display:grid;gap:8px;align-content:start;grid-auto-rows:max-content}
+.opt{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:4px 12px;align-items:start;text-align:start;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px;cursor:pointer;min-height:44px}
+.opt .bx{width:22px;height:22px;border-radius:6px;border:2px solid var(--mid);display:grid;place-items:center;margin-top:1px}
+.opt[aria-checked=true]{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 8%,var(--card))}
+.opt[aria-checked=true] .bx{background:var(--pc);border-color:var(--pc)}
+.opt[aria-checked=mixed]{border-color:#9b3b3b;background:color-mix(in srgb,#9b3b3b 7%,var(--card))}.opt[aria-checked=mixed] b{text-decoration:line-through}.opt[aria-checked=mixed] .bx{background:#9b3b3b;border-color:#9b3b3b}.opt[aria-checked=mixed] .bx::after{content:"\2715";color:#fff;font-size:13px;font-weight:700}
+.opt[aria-checked=true] .bx::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.opt b{font-weight:600}.opt small{grid-column:2/4;color:var(--soft);font-size:14px;line-height:1.4}
+.opt em{font-style:normal;font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
+.opt .swb{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:8px;vertical-align:-2px}
+.opts.grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.opt.sub{margin-inline-start:18px}.abts{display:grid;gap:8px}.abt{text-align:start;font:inherit;font-weight:600;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:44px}.abt::after{content:' ›';color:var(--soft)}.btn[hidden]{display:none}.opts .og{grid-column:1/-1;margin:10px 2px 0;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);font-family:inherit}.opts .og:first-child{margin-top:0}
+.fdf{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:12px 20px 16px;border-top:1px solid var(--line)}
+.done{min-height:44px;border:0;background:var(--pc);color:#fff;border-radius:999px;padding:8px 20px;font-weight:600;cursor:pointer}
+.spot{background:color-mix(in srgb,var(--gold) 16%,var(--card));border:1px solid color-mix(in srgb,var(--gold) 55%,var(--line));border-radius:14px;padding:0 14px}
+.spt{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;width:100%;min-height:52px;border:0;background:none;cursor:pointer;text-align:start;padding:8px 0}
+.spt b{font-family:Fraunces,Georgia,serif;font-size:19px}
+.spt .tg{margin-left:auto;font-weight:600;font-size:14px;display:flex;align-items:center;gap:6px}
+.spt .tg::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-3px)}
+.spt[aria-expanded=true] .tg::after{transform:rotate(-135deg)}
+.spb{padding:0 0 12px}.spb p{margin:0 0 10px;color:var(--soft);font-size:15px}
+.menu{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.mbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}.mbtn:hover{background:rgba(255,255,255,.16)}.mbtn svg{width:16px;height:16px}.mbtn:first-child{background:#e0a83e;color:#21190a;border-color:#e0a83e;font-weight:600}
+.upd{font-size:14px!important;margin-top:8px!important}
+.lnk2{border:0;background:none;color:inherit;text-decoration:underline;cursor:pointer;padding:0;font-size:inherit}
+.lnk{border:0;background:none;padding:0;color:inherit;font:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 35%,transparent);text-underline-offset:3px;text-align:start}
+.lnk:hover{color:var(--pc)}
+button.bd{border:0;cursor:pointer;font:inherit;font-size:13px}
+.head button{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:start;display:inline;line-height:1.3}
+.head button::after{content:"?";display:inline-grid;vertical-align:1px;margin-left:4px;place-items:center;width:16px;height:16px;border-radius:50%;border:1px solid currentColor;font-size:11px;flex:none}
+.info{display:grid;gap:14px}.info h4{margin:0 0 4px;font-size:17px;font-family:Fraunces,Georgia,serif}.info p,.info li{margin:0;font-size:15px;line-height:1.5}.info ul{margin:4px 0 0;padding-left:18px}
+.ib{border-top:1px solid var(--line);padding-top:12px}.ib:first-child{border:0;padding-top:0}
+.est{display:block;font-size:12.5px;color:var(--soft)}
+.cd{display:inline-block;background:var(--gold);color:var(--goldink);border-radius:999px;padding:2px 10px;font-weight:700;font-size:13px}
+.srow{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px}
+.sc2{flex:none;width:200px;scroll-snap-align:start;display:grid;grid-template-columns:54px minmax(0,1fr);gap:10px;text-align:start;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px;cursor:pointer}
+.sc2:hover{border-color:var(--gold)}
+.sc2 b{display:block;line-height:1.25;font-size:15px}.sc2 span{font-size:13px;color:var(--soft)}
+.sc2 .cov em{display:none}
+.fields label[hidden]{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chips:empty{display:none}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;border:1px solid var(--pc);background:color-mix(in srgb,var(--pc) 10%,var(--card));border-radius:999px;padding:4px 8px 4px 12px;cursor:pointer;font-size:14px}
+.chip b{font-weight:600}.chip span{font-size:18px;line-height:1;opacity:.7}
+.clear{border:0;background:none;text-decoration:underline;cursor:pointer;font-size:14px;min-height:36px;color:var(--soft)}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.links a{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);text-decoration:none;font-size:14px;font-weight:600}
+.links a:hover{border-color:var(--pc)}
+.fields label{display:grid;gap:4px;font-size:13px;color:var(--soft);font-weight:600}
+select,input[type=search]{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;width:100%}
+.check{display:flex;gap:8px;align-items:center;min-height:44px;font-size:15px;cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--acc)}
+.note{font-size:14px;color:var(--soft);margin:0}
+.sum{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:12px 0}
+.sum p{font-family:Fraunces,Georgia,serif;font-size:22px}
+.sum p{margin:0}
+.btn{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 16px;cursor:pointer;font-weight:600;font-size:15px}
+.btn[aria-pressed=true]{background:var(--pc);border-color:var(--pc);color:#fff}
+
+.head,.item{display:grid;grid-template-columns:40px 54px minmax(0,2.4fr) minmax(0,1.1fr) 70px 110px repeat(3,80px);gap:12px;align-items:center}
+.scores{display:contents}
+.head{font-size:13px;color:var(--soft);font-weight:600;padding:6px 14px}
+.head span{line-height:1.2}
+.item{padding:12px 14px;border:1px solid var(--line);border-radius:16px;margin-top:10px;background:var(--card);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.04);transition:box-shadow .15s,border-color .15s}
+@media (hover:hover){.item:hover{border-color:var(--pc);box-shadow:0 4px 14px rgba(0,0,0,.08)}}
+.item.open{border-color:var(--pc);border-radius:16px 16px 0 0}
+.cov{position:relative;width:54px;height:76px;border-radius:3px 6px 6px 3px;background:var(--c);display:grid;place-items:center;box-shadow:inset 5px 0 0 rgba(0,0,0,.18),inset 0 0 0 5px var(--c),inset 0 0 0 6px color-mix(in srgb,var(--gold) 80%,transparent),0 2px 4px rgba(0,0,0,.2)}
+.cov span{font:700 28px/1 Fraunces,Georgia,serif;color:#fff;opacity:.95}
+.cov em{position:absolute;top:-7px;left:-7px;min-width:24px;height:24px;padding:0 5px;border-radius:999px;background:var(--bg);color:var(--ink);border:1px solid var(--line);font:600 13px/22px Inter,sans-serif;text-align:center;font-style:normal}
+.cov em.t{background:var(--gold);color:var(--goldink);border-color:var(--gold)}
+.star{width:44px;height:44px;border:0;background:none;cursor:pointer;display:grid;place-items:center;color:var(--mid)}
+.star svg{width:22px;height:22px}
+.star[aria-pressed=true]{color:var(--pc)}
+.bk b{font-weight:700;display:block;line-height:1.25}
+.bk span{font-size:14px;color:var(--soft)}
+.badges{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.bd{font-size:13px;line-height:1;padding:4px 8px;border-radius:999px;background:var(--chip)}
+.bd.il{background:color-mix(in srgb,var(--gold) 30%,var(--card));color:var(--ink)}
+.bd.ae{color:#fff}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.seg button[aria-pressed=true] .sw{box-shadow:0 0 0 2px #fff}
+.fm{font-size:14px;line-height:1.3}
+.fm span{color:var(--soft);display:block}
+.yr{font-size:14px;font-variant-numeric:tabular-nums}
+.s{display:grid;gap:3px;font-variant-numeric:tabular-nums}
+.s b{font-size:15px}
+.s i{display:block;height:8px;border-radius:4px;background:var(--chip);overflow:hidden}
+.s i u{display:block;height:100%;background:var(--mid)}
+.s.main b{font-size:19px;font-family:Fraunces,Georgia,serif}
+.s.main i u{background:var(--pc)}
+.s.main b{color:var(--pc)}
+.s .w{font-size:13px;color:var(--soft)}.s .dz{font-size:12px;font-weight:600;color:var(--soft)}.s .dzd{color:#8c2f39}.s .dzt{color:#5a6b7a}.s .dzh{color:#2f6b52}
+.s.na b{color:var(--soft);font-weight:500;font-size:13px}
+.detail{cursor:auto;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px 28px;padding:16px 18px 18px 120px;background:var(--hi);border:1px solid var(--pc);border-top:0;border-radius:0 0 16px 16px}
+.detail h4{margin:0 0 6px;font-size:15px}
+.ideas{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.ideas li{padding-left:18px;position:relative;font-size:15px}
+.ideas li::before{content:"";position:absolute;left:2px;top:.55em;width:8px;height:8px;border-radius:2px;background:var(--pc)}
+.raw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;margin:0}
+.raw dt{font-size:13px;color:var(--soft)}.raw dd{margin:0;font-weight:600;font-size:15px}
+.more{display:block;margin:20px auto 0;min-height:44px;padding:10px 24px;border-radius:999px;border:1px solid var(--ink);background:none;cursor:pointer;font-weight:600}
+.more[hidden]{display:none}
+.s .w.top{color:#9a6a12;font-weight:600}
+.rd{display:block;font-weight:400;font-size:13px;color:var(--soft)}
+.spark{width:100%;max-width:600px;height:auto;display:block}
+.empty{padding:40px 0;color:var(--soft);text-align:center}
+
+.guide{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px;margin-top:20px}
+.sc{border-radius:16px;padding:18px;background:var(--bg);display:grid;gap:10px;align-content:start}
+.sc h3{font-size:20px}
+.sc p{margin:0;color:var(--soft);font-size:15px}
+.mix{display:grid;gap:6px}
+.mix div{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:4px 8px;font-size:14px}
+.mix i{display:block;height:7px;border-radius:4px;background:var(--acc);grid-column:1/-1}
+.mix i.neg{background:var(--mid)}
+.sc ul{margin:0;padding-left:18px;font-size:15px}
+footer{background:var(--hero);color:var(--herosoft);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:15px;display:none}
+
+@media(max-width:860px){
+ .head{display:none}
+ .paths{gap:8px}.path{padding:10px 12px}.path .ic{width:38px;height:38px}.path em{margin-top:2px}
+ .deco{height:76px;margin-top:18px}
+ .opts.grid{grid-template-columns:1fr;gap:6px}.opts.grid .opt{padding:10px 12px}
+ .fields .q{grid-column:1/-1}
+ .item{grid-template-columns:54px minmax(0,1fr) 34px;grid-template-areas:"cv bk st" "cv fm fm" "cv yr yr" "sc sc sc";row-gap:8px;column-gap:12px;padding:12px}
+ .item>.star{grid-area:st;align-self:start;margin:-8px -6px 0 0}.item>.cov{grid-area:cv;align-self:start}.item>.bk{grid-area:bk}.item>.fm{grid-area:fm}.item>.yr{grid-area:yr;text-align:start;align-self:start;color:var(--soft);font-size:14px;margin-top:-4px}
+ .scores{grid-area:sc;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding-top:8px;border-top:1px solid var(--line)}
+ .s::before{content:attr(data-l);font-size:13px;color:var(--soft);line-height:1.2;min-height:3.6em}
+ .s .w{display:none}
+ .detail{padding:14px;grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <h1>Public Domain Book Finder</h1>
+    <p>Classic books that are out of copyright in the US, so anyone may republish, illustrate, adapt or resell them. Pick what you want to do, and the books readers want most come first.</p>
+    <div class="menu"><button class="mbtn" id="hs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5v.01"/></svg>About this finder</button></div>
+    <p class="upd">Data last updated 18 December 2026</p>
+   </div>
+   <a class="kofi" href="https://ko-fi.com/orandeart" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h13v5a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6z"/><path d="M17 9h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3v2M11 3v2M14 3v2"/></svg>
+    Support this on Ko-fi
+   </a>
+  </div>
+  <div class="paths" id="paths" role="group" aria-label="What do you want to make?"></div>
+  <div class="deco" id="deco" aria-hidden="true"></div>
+ </div>
+</header>
+
+<main class="band">
+ <div class="wrap tool">
+  <div class="fields">
+   <label class="q">Search title, author or series<input id="q" type="search" placeholder="e.g. Burnett, fairy, Christmas" autocomplete="off"></label>
+   <div class="fb" id="fbs"></div>
+   <label>Sort by<select id="so"></select></label>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div class="row" style="gap:6px 22px;flex-wrap:wrap"><label class="check"><input type="checkbox" id="il"> Only books with original illustrations</label><label class="check"><input type="checkbox" id="gs"> Group series together</label></div>
+  <p class="note" id="wl"></p>
+  <div class="spot" id="spot" hidden></div>
+  <div class="sum">
+   <p id="cnt">Loading the book list…</p>
+   <div class="row" style="gap:8px">
+        <button class="btn" id="sl" aria-pressed="false">My shortlist (0)</button>
+    <button class="btn" id="cp">Copy shortlist</button>
+   </div>
+  </div>
+  <div>
+   <div class="head" id="head"></div>
+   <div id="list"></div>
+   <button class="more" id="more" hidden>Show 50 more</button>
+  </div>
+ </div>
+</main>
+
+<section class="band" style="background:var(--chip)">
+ <div class="wrap">
+  <h2>What the scores mean</h2>
+  <p class="note" style="margin-top:8px;max-width:70ch">Scores run from 0 to 10. A few standouts go a little past 10, and each point above 10 is harder to earn, so a 10.5 is a clear step up from a 10. They answer different questions, so a weak print bet can still be a strong audiobook or comic.</p>
+  <div class="guide" id="guide"></div>
+  <p class="note" style="margin-top:20px;max-width:85ch">Public domain here means the United States: works published in 1930 or earlier are in the public domain, and 1931 works join on 1 January 2027. Future dates are estimates; see About this finder at the top. Check other countries separately. Search figures come from Google Keyword Planner and searchvolume.io; readership from Internet Archive, Project Gutenberg and Open Library (pulled December 2026). Reader ratings come mostly from Goodreads, with some from StoryGraph and some AI estimates; each book says which.</p>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap">
+  <div>Built from a hand-kept database of over 2,500 books, updated regularly.</div>
+  <a class="kofi" href="https://ko-fi.com/orandeart" target="_blank" rel="noopener">Buy me a coffee on Ko-fi</a>
+ </div>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+<dialog id="fd" aria-labelledby="fdt"><div class="fdl" id="fdb"></div></dialog>
+
+<script>
+{
+const NAMES={tiv:'Overall score',tcf:'Adaptation potential',imv:'Book market viability',cf:'Adaptation potential',ep:'Reader interest',hg:'Hidden gem',rs:'Resale',ap:'Appeal'};
+const IC={book:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M9 8h7M9 11.5h5"/>',
+ media:'<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/>',
+ gem:'<path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M9 3l3 6 3-6M12 21l-3-12M12 21l3-12"/>',
+ rs:'<path d="M5 3h11a3 3 0 0 1 3 3v15H8a3 3 0 0 1-3-3z"/><path d="M5 18a3 3 0 0 1 3-3h11"/><path d="M9 3v8l2.5-1.5L14 11V3"/>'};
+const AE=[{k:'Mythic Aesthetic',n:'Mythic',s:'Myth, fairy tale, legend',d:'Myth, fairy tale, folklore and legend. Suits gilded covers, illuminated initials, maps and rich jewel colours.',c:'#3f5a8a'},{k:'Grounded – Cozy',n:'Cozy',s:'Hearth and home',d:'Hearth and home: family, school, small towns, domestic life and sweet romance. Suits soft watercolour, cloth bindings and spot illustrations.',c:'#b9803a'},{k:'Grounded – Dramatic',n:'Drama',s:'War, tragedy, history',d:'Serious real-world stories of war, tragedy, history and social struggle. Suits type-led covers and woodcut or engraving styles.',c:'#7d2e33'},
+ {k:'Animal Narrative',n:'Animal',s:'Animal-led stories',d:'Stories told by or centred on animals. Suits natural-history plates, pen and ink sketches and nature-themed bindings.',c:'#4f6b45'},{k:'Dark Aesthetic',n:'Dark',s:'Gothic, eerie, macabre',d:'Gothic, eerie, supernatural and macabre. Suits black and silver foil, gothic lettering and deep-toned or marbled bindings.',c:'#3a2b3c'},{k:'Speculative',n:'Speculative',s:'Science and invention',d:'Science fiction, invention and imagined futures. Suits retro-futurist art and bold geometric covers.',c:'#2b6b70'},{k:'TBR',n:'Unsorted',s:'Not yet categorised',d:'Not sorted into an aesthetic yet.',c:'#8a8072'}];
+AE.splice(AE.findIndex(a=>a.k==='Animal Narrative'),1);AE.splice(2,0,{k:'Whimsical',n:'Whimsical',s:'Playful, storybook nonsense',d:'Playful nonsense, talking toys, topsy-turvy worlds and comic verse, like Alice, Peter Pan and Edward Lear. Suits lively pen and ink, bright watercolour, decorative borders and hand-lettered titles.',c:'#b45f7a'});
+AE.push({k:'Adventure',n:'Adventure',s:'Sea, frontier, exploration',d:'Sea and pirates, westerns, exploration, survival and boys’ adventure. Suits maps, ships, compasses, rope borders and bold woodcut-style covers.',c:'#8a5a2b'},{k:'Mystery & Suspense',n:'Mystery',s:'Detectives and suspense',d:'Detectives, puzzles and suspense, from Sherlock Holmes to Nancy Drew. Suits clue-filled endpapers, silhouettes and smart typographic covers.',c:'#4b5563'},{k:'Sacred',n:'Sacred',s:'Scripture, hymns, devotion',d:'Bible passages, hymns, devotional classics and Christian poetry. Suits illuminated initials, stained-glass colour and gilded bindings.',c:'#5b3f78'},{k:'Pastoral',n:'Pastoral',s:'Countryside and nature',d:'Animals, farms, gardens, nature, nursery rhymes and gentle picture books. Suits botanical drawings, soft greens and linen bindings.',c:'#5f8a4a'});
+{const ORD=['Sacred','Whimsical','Grounded – Cozy','Pastoral','Mythic Aesthetic','Adventure','Mystery & Suspense','Speculative','Grounded – Dramatic','Dark Aesthetic','TBR'];AE.sort((a,b)=>(ORD.indexOf(a.k)+1||99)-(ORD.indexOf(b.k)+1||99));}
+const AEC=Object.fromEntries(AE.map(a=>[a.k,a]));
+const col=b=>(AEC[b.ae]||AEC.TBR).c;
+const PATHS=[
+ {k:'book',n:'Publish a new edition',s:'Illustrated, annotated, anthology or special editions',c:'#b4532a',main:'tiv',cols:['imv','ep','tcf'],st:true,f:b=>/Book|Dual/.test(b.rel||'')},
+ {k:'media',n:'Adapt to new media',s:'Audiobooks, comics, games and merch, or a retelling in a new setting or era',c:'#a87718',main:'tcf',cols:['ep','imv','ap'],st:true,f:b=>/Cross|Dual/.test(b.rel||'')},
+ {k:'gem',n:'Discover hidden gems',s:'Lesser-known books with little competition. Some have quiet readers, many are still waiting to be found',c:'#2f6b52',main:'ep',cols:['ap','imv','tcf'],st:true,f:b=>b.hg!=null},
+ {k:'rs',n:'Resell, restore, rebind',s:'Collectible copies to restore, rebind or resell',c:'#6a4c7e',main:'rs',cols:['tiv','tcf','ep'],st:true,f:b=>b.col==='Collector Potential'}];
+const STD={rs:['Public Domain','PD Soon','PD Within 10','Future PD']},stDef=k=>(STD[k]||['Public Domain']).slice();
+const STATUS=[{k:'Public Domain',n:'Public domain now',s:'Public domain today'},{k:'PD Soon',n:'Public domain soon',s:'Within the next few years'},{k:'PD Within 10',n:'Within 10 years',s:'Plan ahead'}];
+const SIZES=[{k:'',n:'Any length',s:'Every project size'},{k:'XS',n:'Very short',s:'Quickest project'},{k:'SM',n:'Short story',s:'Short project'},{k:'MD',n:'Novella or play',s:'Medium project'},{k:'LG',n:'Novel or anthology',s:'Biggest project'}];
+const WL={'':'Length sets the size of the project, whatever you make: illustrations, annotations, an anthology or a special edition.',
+ XS:'Under 2,000 words: poems, songs, picture books and excerpts. Quick to annotate and ideal for anthologies and gift editions. For illustrators: about 1 to 2 weeks of art, or 1 to 3 months as a graphic novel.',
+ SM:'2,000 to 7,500 words: most short stories. Good for themed anthologies, illustrated gift books and quick series.',
+ MD:'7,500 to 40,000 words: novelettes, novellas, plays and slim collections. Long enough for a full annotated or illustrated edition without a novel-sized workload.',
+ LG:'40,000 words or more: novels and anthologies. The biggest project, with the most room for notes, chapter art, extras like maps or recipes, and box sets.',
+ rs:'For restoring, rebinding and reselling, length matters less than condition and binding. Filter by length only if you want to.'};
+const SORTS=[['best','Best for this path'],['imv','Book market viability'],['tcf','Adaptation potential'],['ep','Reader interest'],['ap','Appeal'],['y','Public domain year'],['t','Title A to Z']];
+const SZN={XS:'Very short',SM:'Short',MD:'Medium',LG:'Long',TBR:'Length unknown'};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n==null?'—':n>=1e6?(n/1e6).toFixed(1).replace(/\.0$/,'')+'M':n>=1e3?(n/1e3).toFixed(n>=1e4?0:1).replace(/\.0$/,'')+'k':String(n);
+const word=v=>v>10?'Standout':v>=8?'Excellent':v>=6.5?'Strong':v>=4.5?'Fair':v>=2.5?'Weak':'Poor';
+const STAR='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>';
+const S={p:'book',st:['Public Domain'],sz:[],fm:[],sx:[],ae:[],q:'',th:[],thx:[],se:[],so:'best',il:false,gs:false,rare:false,jan:false,au:'',sr:'',spo:false,only:false,n:50,open:-1};
+let SL=[];
+try{Object.assign(S,JSON.parse(localStorage.getItem('bof3')||'{}'),{n:50,open:-1,only:false,jan:false,au:'',sr:'',spo:false});SL=JSON.parse(localStorage.getItem('bof3s')||'[]')}catch(e){}
+if(!S.stp){S.stp={};S.st=stDef(S.p)}if(S.stp.rs&&S.stp.rs.join()==='Future PD,PD Within 10')delete S.stp.rs;if(S.p==='rs'&&S.st.join()==='Future PD,PD Within 10')S.st=stDef('rs');if(S.so==='cf')S.so='tcf';if(!Array.isArray(S.thx))S.thx=[];
+for(const k of['st','sz','fm','ae','th','se','sx'])if(!Array.isArray(S[k]))S[k]=S[k]?[S[k]]:[];
+let B=[],R=[];const MINAP=6;
+const key=b=>b.t+'|'+b.a;
+const P=()=>PATHS.find(p=>p.k===S.p)||PATHS[0];
+const save=()=>{try{const {n,open,only,jan,au,sr,spo,prev,...k}=S;if((au||sr)&&prev)Object.assign(k,prev);localStorage.setItem('bof3',JSON.stringify(k));localStorage.setItem('bof3s',JSON.stringify(SL))}catch(e){}};
+
+const FMG=f=>{f=(f||'').toLowerCase();return /comic|graphic|manga/.test(f)?'comic':/excerpt/.test(f)?'bible':/picture/.test(f)?'pic':/poem|song/.test(f)?'poem':/play|movie/.test(f)?'play':/collection|anthology/.test(f)?'coll':/short story/.test(f)?'story':/novella/.test(f)?'novella':/novel/.test(f)?'novel':/nonfiction|memoir|travel|biograph|treatise|essay|reference/.test(f)?'nonfic':'other'};
+const NY=new Date().getFullYear()+1;
+const FL={
+ st:{n:'Status',any:'Any status',d:'When the book enters the US public domain, so anyone may republish it. Pick more than one to plan ahead.',
+  o:()=>[['Public Domain','Public domain now','Published 1930 or earlier: out of copyright today.'],['PD Soon','Public domain soon','Enters the public domain in the next few years. Start preparing now.'],['PD Within 10','Within 10 years','A longer runway for big projects and early research.'],['Future PD','More than 10 years away','Still in copyright for now. Collectors and resellers can trade copies today.']]},
+ sz:{n:'Length',any:'Any length',d:'How long the original work is, by word count. Length sets the size of the project, whatever you make.',
+  o:()=>[['XS','Very short',WL.XS],['SM','Short',WL.SM],['MD','Medium',WL.MD],['LG','Long',WL.LG],['TBR','Length unknown','Word count not recorded yet.']]},
+ ae:{n:'Aesthetic',any:'Any aesthetic',d:'The overall look and mood of the book. Useful for choosing an illustration style, cover design, binding or adaptation tone.',grid:false,
+  o:()=>AE.map(a=>[a.k,a.n,a.d,a.c])},
+ fm:{n:'Format',any:'Any format',d:'What kind of work it is. Handy for rebinders and resellers, or to leave out formats you do not work with.',
+  o:()=>[['story','Short story','A single short story.'],['novella','Novella','Short novels, often one sitting to a weekend.'],['novel','Novel','Full-length fiction.'],['coll','Collection or anthology','Several stories, essays or poems in one book.'],['poem','Poem or song','Poems, epic poems, hymns and songs.'],['play','Play','Stage plays, including one-act plays.'],['pic','Picture book','Illustrated books for young readers.'],['comic','Comic, graphic novel or manga','Comic strips, comic books and graphic novels.'],['nonfic','Nonfiction','Memoirs, travel writing, biography and essays.'],['bible','Excerpt','A passage from a longer work, such as chapters of the Bible.'],['other','Other','Format not recorded yet.']]},
+ sx:{n:'Series',any:'Any book',d:'Show only books that belong to a series, or leave series out and see standalone books only.',
+  o:()=>[['in','Part of a series','Books with a series tag. Tick Group series together to see each series once.'],['solo','Standalone','Books that are not part of a series.']]},
+ th:{n:'Theme',any:'Any theme',d:'What the story is about. Tap once to include a theme, tap again to leave it out (shown crossed out), and a third time to clear it. A book shows if it has any included theme and none of the left-out ones.',grid:true,o:()=>themeOpts()},
+ se:{n:'Season',any:'Any season',d:'When the book sells best. Launch a month or two before its season.',
+  o:()=>[['Evergreen','Evergreen','Sells all year.'],['Spring','Spring','Easter, gardens and new beginnings.'],['Summer','Summer','Holidays, the sea and the outdoors.'],['Autumn','Autumn','Harvest, back to school and autumn evenings.'],['Winter','Winter','Christmas, snow and cosy reading.']]}};
+let THEMES=[];
+const TGROUPS=[['Faith',['Faith','Bible stories','Virtue & character']],['Adventure and history',['Adventure','Sea & ships','Frontier & westerns','Knights & medieval','History']],['Fantasy and wonder',['Fantasy & fairy tale','Dragons & mythic creatures','Mermaids & sea folk','Science fiction','Superheroes']],['People and relationships',['Family','Coming of age','Humour','Rags to riches & underdog']],['Romance',['Romance','Romance: At the heart','Romance: Strong subplot','Romance: Light touch']],['Animals and nature',['Animals','Animal lead','Horses & ponies','Dogs','Nature & countryside']],['Mystery and shadows',['Mystery & detective','Gothic','Ghosts & supernatural','Horror']],['Verse',['Poetry & song']]];
+const TLAB={'Romance':'All romance','Romance: At the heart':'Romance as the main plot','Romance: Strong subplot':'Romance as a subplot','Romance: Light touch':'A light touch of romance','Animals':'Animal characters','Animal lead':'Animal as the main character','Faith':'Christian faith','Virtue & character':'Virtue and good character','Nature & countryside':'Nature and countryside'};
+const TL=v=>TLAB[v]||v;
+const themeOpts=()=>{const o=[],seen=new Set();for(const[g,ts]of TGROUPS){const t=ts.filter(x=>THEMES.includes(x));if(!t.length)continue;o.push(['#',g]);for(const x of t){o.push([x,TL(x),'']);seen.add(x)}}const rest=THEMES.filter(x=>!seen.has(x));if(rest.length){o.push(['#','Other']);rest.forEach(x=>o.push([x,x,'']))}return o};
+const fieldOf=(b,k)=>k==='sx'?(b.sr?'in':'solo'):k==='fm'?FMG(b.f):k==='st'?b.st:k==='sz'?b.fg:k==='ae'?(b.ae||'TBR'):k==='se'?b.se:null;
+const has=(b,k)=>k==='th'?((!S.th.length||(b.th||[]).some(t=>S.th.includes(t)))&&!(b.th||[]).some(t=>S.thx.includes(t))):(!S[k].length||S[k].includes(fieldOf(b,k)));
+function match(b,skip){
+ const p=P(),q=S.q.trim().toLowerCase();
+ const base=S.only?SL.includes(key(b)):S.au?b.a===S.au:S.sr?SRN(b.sr)===S.sr:S.jan?(b.y===String(NY)&&b.st==='PD Soon'):(p.f(b)&&(!p.st||skip==='st'||has(b,'st')));
+ return base&&['sz','fm','ae','th','se','sx'].every(k=>k===skip||has(b,k))&&(!S.il||b.il)&&(!q||(b.t+' '+b.a+' '+(b.sr||'')).toLowerCase().includes(q));
+}
+function summary(k){
+ const v=S[k],o=FL[k].o();
+ if(k==='th'&&S.thx.length){const n=S.thx.length;return (v.length?v.length+' in, ':'')+n+' left out'}
+ if(!v.length)return FL[k].any;
+ const names=v.map(x=>(o.find(y=>y[0]===x)||[x,x])[1]);
+ return names.length<=2?names.join(', '):names.length+' selected';
+}
+function fbtns(){
+ const p=P(),ks=['st','sz','fm','ae','th','se','sx'].filter(k=>k!=='st'||(!S.jan&&!S.only&&!S.au&&!S.sr));
+ $('fbs').innerHTML=ks.map(k=>`<button class="fbtn${S[k].length||(k==='th'&&S.thx.length)?' on':''}" data-f="${k}" aria-haspopup="dialog"><small>${FL[k].n}</small><b>${esc(summary(k))}</b></button>`).join('');
+}
+let FK=null;
+function back(){const pv=S.prev;S.prev=null;S.n=50;S.open=-1;if(!pv){S.so='best';return}Object.assign(S,pv);$('q').value=S.q;$('il').checked=S.il}
+function openF(k){FK=k;renderF();$('fd').showModal()}
+function renderF(){
+ const k=FK,f=FL[k],base=B.filter(b=>match(b,k)),c={};
+ for(const b of base){if(k==='th')for(const t of b.th||[])c[t]=(c[t]||0)+1;else{const v=fieldOf(b,k);c[v]=(c[v]||0)+1}}
+ const n=B.filter(b=>match(b)).length,po=document.querySelector('#fdb .opts'),sc=po&&po.dataset.k===k?po.scrollTop:0;
+ $('fdb').innerHTML=`<div class="fdh"><h3 id="fdt">${f.n}</h3><p>${f.d}</p></div>
+ <div class="opts${f.grid?' grid':''}" data-k="${k}" role="group" aria-label="${f.n}">${f.o().map(([v,nm,d,sw])=>v==='#'?`<h4 class="og">${esc(nm)}</h4>`:`<button class="opt${/^Romance: /.test(v)?' sub':''}" role="checkbox" data-v="${esc(v)}" aria-checked="${k==='th'&&S.thx.includes(v)?'mixed':S[k].includes(v)}"><span class="bx"></span><b>${sw?`<span class="swb" style="background:${sw}"></span>`:''}${esc(nm)}</b><em>${(c[v]||0).toLocaleString()}</em>${d?`<small>${esc(d)}</small>`:''}</button>`).join('')}</div>
+ <div class="fdf"><span class="fsel"><button class="clear" id="fall">Select all</button><button class="clear" id="fclr">Clear</button></span><button class="done" id="fdn">Show ${n.toLocaleString()} ${n===1?'book':'books'}</button></div>`;
+ const no=document.querySelector('#fdb .opts');if(no)no.scrollTop=sc;
+}
+function chips(){
+ const a=[];
+ if(S.jan)a.push(['jan','Spotlight','public domain on 1 January '+NY]);
+ if(S.au)a.push(['au','Author',S.au]);
+ if(S.sr)a.push(['sr','Series',S.sr]);
+ for(const k of['sz','fm','ae','th','se','sx'])for(const v of S[k]){const o=FL[k].o().find(x=>x[0]===v);a.push([k+'|'+v,FL[k].n,o?o[1]:v])}
+ for(const v of S.thx)a.push(['thx|'+v,'Not',TL(v)]);
+ if(S.q.trim())a.push(['q','Search',S.q.trim()]);
+ if(S.il)a.push(['il','Only','original illustrations']);
+ $('chips').innerHTML=a.map(([k,n,v])=>`<button class="chip" data-c="${esc(k)}" aria-label="Remove ${esc(n)}: ${esc(v)}">${esc(n)}: <b>${esc(v)}</b><span aria-hidden="true">×</span></button>`).join('')+(a.length>1?'<button class="clear" id="clr">Clear all</button>':'');
+}
+function spot(){
+ const L=B.filter(b=>b.y===String(NY)&&b.st==='PD Soon').sort((a,b)=>num(b,'tiv')-num(a,'tiv'));
+ if(!L.length){$('spot').hidden=true;return}
+ const t=new Date(),days=Math.round((new Date(NY,0,1)-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/864e5);
+ $('spot').hidden=false;
+ $('spot').innerHTML=`<button class="spt" id="spt" aria-expanded="${S.spo}"><b>Public domain on 1 January ${NY}</b><span class="cd">${days>1?'in '+days+' days':days===1?'tomorrow':'today'}</span><span style="color:var(--soft);font-size:15px">${L.length} books from ${NY-96}</span><span class="tg">${S.spo?'Hide':'Show'}</span></button>
+ ${S.spo?`<div class="spb"><p>These books enter the US public domain on New Year's Day. Be first with a new edition. <button class="lnk2" id="spall">See all ${L.length} in the list</button></p>
+ <div class="srow">${L.slice(0,14).map(b=>`<button class="sc2" data-k="${esc(key(b))}"><div class="cov" style="--c:${col(b)}" aria-hidden="true"><span>${esc((b.t.replace(/^(the|a|an)\s+/i,'')[0]||'').toUpperCase())}</span></div><div><b>${esc(b.t)}</b><span>${esc(b.a)}</span></div></button>`).join('')}</div></div>`:''}`;
+}
+function controls(){
+ const p=P();
+ document.documentElement.style.setProperty('--pc',p.c);
+ $('paths').innerHTML=PATHS.map(x=>`<button class="path" data-p="${x.k}" aria-pressed="${S.p===x.k&&!S.only&&!S.jan&&!S.au&&!S.sr}"><span class="ic" style="background:${x.c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[x.k]}</svg></span><b>${x.n}</b><small>${x.s}</small><em>${x.cnt??''}</em></button>`).join('');
+
+ fbtns();chips();
+ $('wl').textContent=p.k==='rs'&&!S.sz.length&&!S.jan?WL.rs:'';
+ $('so').innerHTML=SORTS.map(([k,n])=>`<option value="${k}"${S.so===k?' selected':''}>${k==='best'?'Best match':n}</option>`).join('');
+ $('head').innerHTML=`<span></span><span></span><span>Book</span><span>Format</span><span><button data-info="pd">PD year</button></span><span><button data-info="${p.main}">${NAMES[p.main]}</button></span>${p.cols.map(c=>`<span><button data-info="${c}">${NAMES[c]}</button></span>`).join('')}`;
+ $('sl').textContent=`My shortlist (${SL.length})`;$('cp').hidden=!SL.length;$('sl').setAttribute('aria-pressed',S.only);
+}
+const SRN=x=>(x||'').replace(/\s*#\s*[\d.\-–]+.*$/,'').trim(),SRI=x=>{const m=/#\s*([\d.]+)/.exec(x||'');return m?parseFloat(m[1]):999};
+const num=(b,k)=>typeof b[k]==='number'?b[k]:-1;
+function rows(){
+ const p=P(),q=S.q.trim().toLowerCase(),y=b=>{const n=parseInt(b.y);return isNaN(n)?1900:n};
+ R=B.filter(b=>match(b));
+ const k=S.so==='best'?p.main:S.so;
+ R.sort(k==='t'?(a,b)=>a.t.localeCompare(b.t):k==='y'?(S.sr?(a,b)=>SRI(a.sr)-SRI(b.sr)||y(a)-y(b):(a,b)=>y(a)-y(b)):(a,b)=>num(b,k)-num(a,k)||num(b,'tiv')-num(a,'tiv'));
+ if(S.gs&&!S.sr){const m=new Map();R=R.filter(b=>{const g=SRN(b.sr);if(!g)return true;const f=m.get(g);if(f){f._n++;return false}b._n=1;m.set(g,b);return true})}
+}
+const DZ=b=>{const v=b.sv;if(v==null)return '';return v>5000?'Too crowded':v<300?'Too quiet':'Just right'};
+const DZT={'Too crowded':'searched so much the market is crowded','Too quiet':'too few searches to find many buyers','Just right':'searched enough to find buyers without a crowded market'};
+function cell(b,k,cls,label){
+ const v=b[k];
+ if(v==='TBR')return `<div class="s na ${cls}" data-l="${label}"><b>Not reviewed yet</b></div>`;
+ if(typeof v!=='number')return `<div class="s na ${cls}" data-l="${label}"><b>—</b></div>`;
+ return `<div class="s ${cls}" data-l="${label}"><b>${v.toFixed(1)}</b><i><u style="width:${Math.min(v,10)*10}%"></u></i><span class="w${v>10?' top':''}">${word(v)}</span></div>`;
+}
+function ideas(b){
+ const o=[],yr=parseInt(b.y);
+ if(b.st==='Public Domain'&&b.tiv>=7)o.push('A strong first pick for a new print or ebook edition.');
+ if(b.st!=='Future PD'&&b.imv>=7)o.push('Title search sits in the sweet spot. Use the exact title as your main keyword.');
+ else if(b.st!=='Future PD'&&b.imv>=4)o.push('Some search interest. Add a niche angle to the title, such as illustrated, annotated or for young readers.');
+ if(b.tcf>=7)o.push(b.fg==='XS'?'Big audience for a short piece: illustrated prints, cards, colouring pages or a read-aloud video.':'Big audience and room to adapt: audiobook, comic, colouring book or game.');
+ if(S.p==='media'&&b.st!=='Future PD')o.push('Retelling idea: move the story to a new setting or era, or borrow its archetype instead of its characters, the way the TV show Psych reworks the Sherlock Holmes detective.');
+ if(b.st!=='Future PD'&&(b.fg==='XS'||b.fg==='SM'))o.push('Short enough to anchor a themed anthology with similar pieces.');
+ if(b.st!=='Future PD'&&(b.fg==='LG'||b.fg==='MD')&&b.imv>=4)o.push('Annotated or study edition: add notes, historical context and discussion questions.');
+ const gx=((b.ge||'')+' '+(b.th||[]).join(' ')).toLowerCase(),SP=[[/cook|food|household|domestic|christmas/,'period recipes or crafts'],[/faith|relig|christ|biblic/,'devotional notes or a reading plan'],[/fantasy|fairy|myth/,'maps and a bestiary'],[/adventure|sea|travel/,'maps and a route journal'],[/animal|nature/,'nature notes and field sketches'],[/histor|war/,'historical notes and period photos'],[/poe|song/,'sheet music or a reading-aloud guide']].find(([r])=>r.test(gx));
+ if(SP&&b.st!=='Future PD')o.push(`Special edition idea: include ${SP[1]}.`);
+ const AI={'Adventure':'Adventure look: maps, compasses, ships and rope borders, with bold woodcut-style covers.','Mystery & Suspense':'Mystery look: silhouettes, clue-filled endpapers and sharp typographic covers.','Sacred':'Sacred look: illuminated initials, stained-glass colour and gilded bindings.','Pastoral':'Pastoral look: botanical drawings, soft greens, linen bindings and nature endpapers.','Whimsical':'Whimsical look: lively pen and ink, bright watercolour, decorative borders and hand-lettered titles.','Mythic Aesthetic':'Mythic look: rich gilded covers, illuminated initials, map endpapers.','Grounded – Cozy':'Cozy look: soft watercolour, cloth bindings, homely spot illustrations.','Grounded – Dramatic':'Drama look: strong type-led covers, woodcut or engraving styles.','Animal Narrative':'Animal-led: natural-history plates, pen and ink sketches, nature-themed bindings.','Dark Aesthetic':'Dark look: black and silver foil, gothic lettering, marbled or deep-toned bindings.','Speculative':'Speculative look: retro-futurist art, bold geometric covers.'};
+ if(AI[b.ae])o.push(AI[b.ae]);
+ if(b.il)o.push('Has original illustrations you could restore for a classic-style edition.');
+ if(b.hg==='TBR'&&b.st==='Public Domain')o.push('Read it first. If it holds up, it could be a hidden gem with almost no competition.');
+ if(b.hg==='TBR'&&b.st==='Public Domain'&&b.ep<4)o.push('Few readers today, so you would be building its audience from scratch: a newsletter serial, read-aloud videos or a blog series can introduce it.');
+ if(b.ep>=7&&b.imv<5&&b.st==='Public Domain')o.push('Readers find it on archive sites even though few search for it. A clean edition can catch them.');
+ if((b.st==='PD Soon'||b.st==='PD Within 10')&&yr)o.push(`Enters the US public domain on 1 January ${yr}. Prepare now and launch first.`);
+ if(b.st!=='Public Domain'&&b.col==='Collector Potential')o.push('Collectors look for this one. Hunt for early printings to resell, or restore and rebind worn copies in a custom binding.');
+ if(S.p==='rs'&&b.col==='Collector Potential'&&(b.st==='Public Domain'||b.st==='PD Soon'))o.push('Public domain classic: cheap modern reprints are easy to find for rebinding, while early printings and first editions are what collectors pay for. Check the edition before you buy.');
+ if(b.sr)o.push(`Part of a series (${b.sr}). Plan for the whole set or a box set.`);
+ if(b.se&&b.se!=='Evergreen')o.push(`Seasonal: launch a month or two before ${b.se.toLowerCase()}.`);
+ if(!o.length)o.push('No stand-out score. Best used to round out a series or bundle.');
+ return o.map(x=>`<li>${esc(x)}</li>`).join('');
+}
+function copyLinks(b){
+ const q=encodeURIComponent(b.t+' '+b.a),t=encodeURIComponent(b.t),a=encodeURIComponent(b.a);
+ const L=b.st==='Public Domain'||b.st==='PD Soon'?[['Project Gutenberg',`https://www.gutenberg.org/ebooks/search/?query=${q}`],['Internet Archive',`https://archive.org/search?query=${q}`],['Open Library',`https://openlibrary.org/search?q=${q}`]]:[];
+ L.push(['Rare and used copies (AbeBooks)',`https://www.abebooks.com/servlet/SearchResults?tn=${t}&an=${a}`],['Goodreads',`https://www.goodreads.com/search?q=${q}`]);
+ return L.map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${n}</a>`).join('');
+}
+const LATE=new Date().getFullYear()+47;
+const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+function yrTxt(b){
+ const pub=b.py?`Published ${esc(b.py)} · `:'';
+ if(!/^\d{4}$/.test(b.y))return pub+(b.y&&!/^pre-/.test(b.y)?esc(b.y):'Public domain now');
+ const y=+b.y;
+ if(b.st==='Public Domain')return pub+(y<=new Date().getFullYear()?`Public domain since ${y}`:'Public domain now');
+ if(y>=2900)return pub+`Public domain date unknown<button class="est lnk2" data-info="pd">why</button>`;
+ if(b.st==='PD Soon')return pub+`Public domain on 1 January ${y}`;
+ return pub+`Public domain in ${y}<button class="est lnk2" data-info="pd">${y>LATE?'rough estimate':'estimate'}</button>`;
+}
+const INFO={about:['About this finder',`<div class="ib"><p>Every book here is, or one day will be, out of copyright in the US. Pick a path at the top, narrow the list with the menus, and tap any book for ideas, ratings and places to find a copy.</p></div><div class="abts"><button class="abt" data-k="all">How scores work</button><button class="abt" data-k="scope">What's in this list</button><button class="abt" data-k="pd">About public domain dates</button></div>`],scope:["What's in this list",`<div class="ib"><p>A curated list of thousands of stories, novels, poems, songs, plays, picture books, comics and Bible passages that are in the US public domain now or will be in the coming years, chosen for a Christian, family-minded readership that spans generations, from children to grandparents reading together.</p></div><div class="ib"><h4>What makes the list</h4><ul><li>Stories with moral clarity, traditional values, respect for family or biblical principles. Redemptive and cautionary tales are especially welcome.</li><li>Fun, wholesome and simply enjoyable books, which make up much of the list.</li><li>Dark, scary or gothic stories, which are not left out just for being dark.</li><li>Fantasy and fairy tales where magic is allegorical, belongs to non-human or divinely empowered beings, or works like a force of nature.</li></ul></div><div class="ib"><h4>What is left out</h4><p>Books that promote sin or real occult practice, or include sexual content or excessive gore.</p></div><div class="ib"><h4>The Appeal score</h4><p>Every book here passed that bar. Appeal shows how strongly a book fits this readership: 6 to 8 for wholesome or neutral reads, 9 and 10 for the strongest fit. Ratings are estimates, so use your own judgment too.</p></div>`],ap:['Appeal',`<div class="ib"><p>A curated list of thousands of stories, novels, poems, songs, plays, picture books, comics and Bible passages that are in the US public domain now or will be in the coming years, chosen for a Christian, family-minded readership that spans generations, from children to grandparents reading together.</p></div><div class="ib"><h4>What makes the list</h4><ul><li>Stories with moral clarity, traditional values, respect for family or biblical principles. Redemptive and cautionary tales are especially welcome.</li><li>Fun, wholesome and simply enjoyable books, which make up much of the list.</li><li>Dark, scary or gothic stories, which are not left out just for being dark.</li><li>Fantasy and fairy tales where magic is allegorical, belongs to non-human or divinely empowered beings, or works like a force of nature.</li></ul></div><div class="ib"><h4>What is left out</h4><p>Books that promote sin or real occult practice, or include sexual content or excessive gore.</p></div><div class="ib"><h4>The Appeal score</h4><p>Every book here passed that bar. Appeal shows how strongly a book fits this readership: 6 to 8 for wholesome or neutral reads, 9 and 10 for the strongest fit. Ratings are estimates, so use your own judgment too.</p></div>`],pd:['About public domain dates',`<div class="ib"><h4>Already public domain: reliable</h4><p>In the United States, everything published in 1930 or earlier is public domain. On 1 January each year another year joins: 1931 works on 1 January 2027.</p></div>
+<div class="ib"><h4>Published 1931 to 1977: fairly reliable</h4><p>These get 95 years from publication, so the date is publication year plus 96. Two catches: books from 1931 to 1963 whose copyright was never renewed may already be public domain (studies suggest roughly half or more were never renewed; check the Stanford Copyright Renewals Database), and a later edition, translation or added illustrations can carry their own newer copyright.</p></div>
+<div class="ib"><h4>Published 1978 or later: rough estimate</h4><p>These last 70 years after the author dies. If the author is alive, the date is a guess and could be decades off. Very distant dates are shown as a rough estimate.</p></div>
+<div class="ib"><h4>Things that can change a date</h4><ul><li>Congress can extend terms, as it did in 1998.</li><li>Foreign works can have restored US copyright.</li><li>Other countries differ: much of the world uses life plus 70 years, so a book can be public domain in the UK but not the US, or the reverse.</li><li>Characters and titles can still be protected as trademarks.</li></ul></div>
+<div class="ib"><p>These dates are for planning, not legal advice. Before publishing, confirm the status with the Cornell public domain chart or a copyright lawyer.</p></div>`]};
+function info(k){
+ let t,h;
+ if(INFO[k])[t,h]=INFO[k];
+ else{const g=GUIDE.filter(x=>k==='all'||x[4]===k||(k==='tcf'&&x[4]==='cf')||(k==='rs'&&false));
+  t=k==='all'?'How the scores work':NAMES[k]||'Score';
+  h=(g.length?g:GUIDE).map(([n,q,mix,uses])=>`<div class="ib"><h4>${n}</h4><p>${q}</p><div class="mix" style="margin-top:8px">${mix.map(([m,w])=>`<div><span>${m}</span><span style="text-align:end;color:var(--soft)">${w>0?w+'%':'minus'}</span><i class="${w<0?'neg':''}" style="width:${Math.abs(w)}%"></i></div>`).join('')}</div><p style="margin-top:8px"><b>Also useful for:</b> ${uses.join('; ').toLowerCase()}.</p></div>`).join('');
+  
+  if(k==='rs')h=`<div class="ib"><h4>Resale</h4><p>Blends search demand, reader ratings count (mostly Goodreads) and author recognition, lifted by good ratings, audience appeal and collector value. Short works and excerpts score 0, since they rarely sell as standalone copies.</p></div>`;
+  if(k==='all')h+=`<div class="ib"><h4>Appeal</h4><p>How strongly a book fits this list's family-minded, faith-friendly readership, from 6 (wholesome or neutral) to 10 (strongest fit). Tap About this finder at the top for more.</p></div><div class="ib"><h4>Resale</h4><p>Search demand, ratings and author recognition, lifted by collector value.</p></div>`;}
+ FK=null;
+ $('fdb').innerHTML=`<div class="fdh"><h3 id="fdt">${t}</h3></div><div class="opts info">${h}</div><div class="fdf"><span></span><button class="done" id="fdn">Done</button></div>`;
+ $('fd').showModal();
+}
+const RSRC=b=>{const x=(b.grs||'').toLowerCase();return x.startsWith('goodreads')?'Goodreads ratings':x==='storygraph'?'StoryGraph ratings':x.includes('grok')||x.includes('estimate')?'Reader ratings (AI estimate)':x.startsWith('unverified')?'Reader ratings (unverified)':'Reader ratings'};
+function spark(h){
+ const W=600,H=170,pad=34,mx=Math.max(...h.map(x=>x[1]),1),n=h.length,X=i=>pad+(W-2*pad)*(n<2?.5:i/(n-1)),Y=v=>H-pad-(H-2*pad)*v/mx;
+ const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],lab=m=>MN[+m.slice(5,7)-1]+' '+m.slice(2,4);
+ const pts=h.map((x,i)=>X(i).toFixed(1)+','+Y(x[1]).toFixed(1)).join(' ');
+ return `<svg class="spark" viewBox="0 0 ${W} ${H+24}" role="img" aria-label="Monthly searches: ${h.map(x=>lab(x[0])+' '+x[1]).join(', ')}"><line x1="${pad}" x2="${W-pad}" y1="${H-pad}" y2="${H-pad}" stroke="var(--line,#ddd)"/><polyline points="${pts}" fill="none" stroke="var(--pc,#b4532a)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>${h.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x[1])}" r="6" fill="var(--pc,#b4532a)"/><text x="${X(i)}" y="${Y(x[1])-14}" text-anchor="middle" font-size="22" fill="currentColor">${x[1].toLocaleString()}</text>`).join('')}<text x="${X(0)}" y="${H+16}" font-size="22" text-anchor="start" fill="currentColor" opacity=".7">${lab(h[0][0])}</text><text x="${X(n-1)}" y="${H+16}" font-size="22" text-anchor="end" fill="currentColor" opacity=".7">${lab(h[n-1][0])}</text></svg><p class="note" style="margin-top:4px">Monthly searches for the title. Shown once a book has three or more months of data.</p>`;
+}
+function detail(b){
+ return `<div class="detail"><div><h4>Ideas for this book</h4><ul class="ideas">${ideas(b)}</ul></div>
+ <div><h4>All scores and the numbers behind them</h4><dl class="raw">
+ ${['tiv','imv','tcf','ep','ap','rs','hg'].filter(k=>k!=='hg'||typeof b.hg==='number').map(k=>`<div><dt>${NAMES[k]}</dt><dd>${typeof b[k]==='number'?b[k].toFixed(1)+(k==='imv'&&DZ(b)?` · ${DZ(b)}: ${DZT[DZ(b)]}`:''):b[k]==='TBR'?'Not reviewed yet':k==='hg'?'Already well known':'—'}</dd></div>`).join('')}
+ <div><dt>Title searches a month</dt><dd>${fmt(b.sv)}</dd></div><div><dt>Author searches a month</dt><dd>${fmt(b.ah)}</dd></div>
+ <div><dt>Internet Archive views</dt><dd>${fmt(b.ia)}</dd></div><div><dt>Gutenberg downloads, 30 days</dt><dd>${fmt(b.pg)}</dd></div>
+ <div><dt>Open Library want to read</dt><dd>${fmt(b.olw)}</dd></div><div><dt>${RSRC(b)}</dt><dd>${b.grc?(b.gr?b.gr.toFixed(2)+' from ':'')+fmt(b.grc):'—'}${b.grc&&b.grd?`<small class="rd">${(x=>/^before/i.test(x)?esc(x):'As of '+esc(x))(b.grd.replace(/\s*\(.*\)$/,''))}</small>`:''}</dd></div></dl></div>
+ ${b.hx?`<div style="grid-column:1/-1"><h4>Search trend for “${esc(b.t)}”</h4>${spark(b.hx)}</div>`:''}
+ <div style="grid-column:1/-1"><h4>Find a copy</h4><div class="links">${copyLinks(b)}</div></div></div>`;
+}
+function draw(){
+ rows();controls();
+ const p=P();
+ $('cnt').innerHTML=`<strong>${R.length.toLocaleString()}</strong> ${R.length===1?'book':'books'}${S.only?' in your shortlist':S.au?' by '+esc(S.au):S.sr?' in '+esc(S.sr):''}`;
+ $('list').innerHTML=R.length?R.slice(0,S.n).map((b,i)=>{
+  const yr=yrTxt(b);
+  const ax=AEC[b.ae];const bd=[ax&&b.ae!=='TBR'?`<span class="bd ae" style="background:${ax.c}">${ax.n}</span>`:'',b.il?'<span class="bd il">Original illustrations</span>':'',b.se&&b.se!=='Evergreen'?`<span class="bd">${esc(b.se)}</span>`:'',b.sr?`<button class="bd lnk" data-sr="${esc(SRN(b.sr))}">${S.gs&&!S.sr&&b._n>1?esc(SRN(b.sr))+' · '+b._n+' books':esc(b.sr)}</button>`:''].join('');
+  return `<div class="item${S.open===i?' open':''}" data-i="${i}"><button class="star" data-s="${i}" aria-pressed="${SL.includes(key(b))}" aria-label="Add ${esc(b.t)} to shortlist">${STAR}</button><div class="cov" style="--c:${col(b)}" aria-hidden="true"><span>${esc((b.t.replace(/^(the|a|an)\s+/i,'')[0]||'').toUpperCase())}</span><em class="${i<3&&!S.only?'t':''}">${i+1}</em></div>
+  <div class="bk"><b>${esc(b.t)}</b><span>${b.a&&b.a!=='N/A'?`<button class="lnk" data-au="${esc(b.a)}">${esc(b.a)}</button>`:esc(b.a||'')}</span>${bd?`<div class="badges">${bd}</div>`:''}</div>
+  <div class="fm">${esc(b.f||SZN[b.fg])}<span>${esc(cap((b.ge||'').split(/[,;]/).slice(0,2).join(',')))}</span></div><div class="yr">${yr}</div>
+  <div class="scores">${cell(b,p.main,'main s1',NAMES[p.main])}${p.cols.map((c,j)=>cell(b,c,'s'+(j+2),NAMES[c])).join('')}</div></div>${S.open===i?detail(b):''}`}).join(''):`<p class="empty">${S.only?'Your shortlist is empty. Tap the star next to any book to add it.':(S.au||S.sr?'No books for this author or series match. Tap Clear all to go back.':'No books match these filters. Try another length or status.')}</p>`;
+ $('more').hidden=R.length<=S.n;
+ save();
+}
+const GUIDE=[
+  ['Overall score','Should I publish this book first? It blends book market viability and reader interest into one number.',[['Book market viability',60],['Reader interest',40]],['Build a shortlist and a release order','Pick the lead title for a launch or box set','Decide which book gets the bigger budget'],'tiv'],
+  ['Book market viability','An estimate, not sales figures. Highest when a book is searched for enough to find buyers but not so much that the market is crowded. Each book says which: too quiet, just right or too crowded.',[['Title searches in the 300 to 5,000 a month sweet spot',75],['Author name recognition',25],['Minus: low audience appeal',-15],['Minus: few readers online',-20]],['Choose the keyword for your title and listing','Spot titles big publishers skip but buyers still search for','Pick blog, Pinterest or video topics people search for'],'imv'],
+  ['Adaptation potential','Is there an audience beyond the book? Lowered when few people actually read it.',[['Search demand',60],['Reader ratings count (mostly Goodreads)',40],['Minus: existing adaptations and editions',-20],['Minus: low audience appeal',-15],['Minus: few people reading it',-15],['Bonus: newly public domain',10]],['Audiobooks and read-alouds','Comics, colouring and picture-book adaptations','Games, prints, stickers, merch and lesson plans','Reimaginings in a new setting or era, and archetype retellings that borrow the pattern rather than the characters'],'cf'],
+  ['Reader interest','Do people actually read it?',[['Readers: ratings counts (mostly Goodreads), Gutenberg, Internet Archive',70],['Average reader rating',30],['Minus: low audience appeal',-15]],['Gauge an existing audience before you invest','Find books readers love but search rarely shows','Break ties between two similar titles'],'ep'],
+  ['Hidden gem','Is it a quiet book worth championing, even if few people read it today? A gem does not need an audience yet: your edition can be what finds it one. Hidden gem scores appear once the curator has read a book. Until then, read it yourself and trust your own judgment.',[['The curator\'s own read-through review',55],['Reader ratings count (mostly Goodreads)',25],['Internet Archive and Gutenberg readers',20]],['Build a niche audience with a newsletter or serial','Forgotten-classic posts on BookTok, Instagram or a blog','First-to-market editions with almost no competition'],'hg']];
+function guide(){const G=GUIDE;
+ $('guide').innerHTML=G.map(([n,q,mix,uses])=>`<div class="sc"><h3>${n}</h3><p>${q}</p><div class="mix">${mix.map(([m,w])=>`<div><span>${m}</span><span style="text-align:end;color:var(--soft)">${w>0?w+'%':'minus'}</span><i class="${w<0?'neg':''}" style="width:${Math.abs(w)}%"></i></div>`).join('')}</div><div><b style="font-size:14px">Also useful for</b><ul>${uses.map(u=>`<li>${u}</li>`).join('')}</ul></div></div>`).join('');
+}
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',2500)}
+
+$('paths').addEventListener('click',e=>{const b=e.target.closest('.path');if(!b)return;S.stp=S.stp||{};S.stp[S.p]=S.st;S.p=b.dataset.p;S.st=S.stp[S.p]||stDef(S.p);S.so='best';S.only=false;S.jan=false;S.au='';S.sr='';S.n=50;S.open=-1;draw()});
+$('so').addEventListener('change',()=>{S.so=$('so').value;S.n=50;S.open=-1;draw()});
+$('fbs').addEventListener('click',e=>{const b=e.target.closest('.fbtn');if(b)openF(b.dataset.f)});
+$('fd').addEventListener('click',e=>{
+ if(e.target===$('fd')){$('fd').close();return}
+ const o=e.target.closest('.opt');
+ if(o&&FK){const v=o.dataset.v,a=S[FK],i=a.indexOf(v);if(FK==='th'){const x=S.thx.indexOf(v);if(i>=0){a.splice(i,1);S.thx.push(v)}else if(x>=0)S.thx.splice(x,1);else a.push(v)}else{i<0?a.push(v):a.splice(i,1)}S.n=50;S.open=-1;draw();renderF();return}
+ if(e.target.closest('#fall')){S[FK]=FL[FK].o().filter(x=>x[0]!=='#').map(x=>x[0]);if(FK==='th')S.thx=[];S.n=50;S.open=-1;draw();renderF();return}
+ if(e.target.closest('#fclr')){S[FK]=[];if(FK==='th')S.thx=[];S.n=50;draw();renderF();return}
+ if(e.target.closest('#fdn'))$('fd').close();
+});
+$('spot').addEventListener('click',e=>{
+ if(e.target.closest('#spt')){S.spo=!S.spo;spot();return}
+ const a=e.target.closest('#spall'),c=e.target.closest('.sc2');
+ if(!a&&!c)return;
+ Object.assign(S,{jan:true,only:false,sz:[],fm:[],ae:[],th:[],thx:[],se:[],sx:[],q:'',il:false,so:'best',n:100});$('q').value='';$('il').checked=false;
+Object.assign(S,{au:'',sr:''});
+ S.open=-1;draw();
+ if(c){const i=R.findIndex(b=>key(b)===c.dataset.k);S.open=i;draw()}
+ $('cnt').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+});
+$('q').addEventListener('input',()=>{S.q=$('q').value;S.n=50;S.open=-1;draw()});
+$('chips').addEventListener('click',e=>{
+ if(e.target.closest('#clr')){const pv=S.prev;Object.assign(S,{sz:[],fm:[],ae:[],th:[],thx:[],se:[],sx:[],q:'',il:false,jan:false,au:'',sr:''});if(pv)S.so=pv.so;S.prev=null;$('q').value='';$('il').checked=false}
+ else{const c=e.target.closest('.chip');if(!c)return;const [k,v]=c.dataset.c.split('|');if(k==='il'){S.il=false;$('il').checked=false}else if(k==='jan')S.jan=false;else if(k==='au'||k==='sr'){S.au='';S.sr='';back()}else if(k==='q'){S.q='';$('q').value=''}else S[k]=S[k].filter(x=>x!==v)}
+ S.n=50;S.open=-1;draw();
+});
+$('il').addEventListener('change',()=>{S.il=$('il').checked;S.n=50;S.open=-1;draw()});
+
+$('gs').addEventListener('change',()=>{S.gs=$('gs').checked;S.n=50;S.open=-1;draw()});
+$('more').addEventListener('click',()=>{S.n+=50;draw()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-info]');if(b&&!e.target.closest('#fd')){e.stopPropagation();info(b.dataset.info)}},true);
+$('hs').addEventListener('click',()=>info('about'));
+document.addEventListener('click',e=>{const a=e.target.closest('.abt');if(a){e.preventDefault();info(a.dataset.k)}});
+$('sl').addEventListener('click',()=>{S.only=!S.only;S.jan=false;S.open=-1;draw()});
+$('list').addEventListener('click',e=>{
+ const s=e.target.closest('.star');
+ if(s){const k=key(R[+s.dataset.s]),i=SL.indexOf(k);i<0?SL.push(k):SL.splice(i,1);draw();return}
+ const au=e.target.closest('[data-au]'),sr=e.target.closest('[data-sr]');
+ if(au||sr){if(!S.au&&!S.sr)S.prev={so:S.so,sz:S.sz,fm:S.fm,ae:S.ae,th:S.th,thx:S.thx,se:S.se,sx:S.sx,q:S.q,il:S.il};Object.assign(S,{au:au?au.dataset.au:'',sr:sr?sr.dataset.sr:'',jan:false,only:false,sz:[],fm:[],ae:[],th:[],thx:[],se:[],sx:[],q:'',il:false,so:'y',n:100,open:-1});$('q').value='';$('il').checked=false;draw();$('cnt').scrollIntoView({block:'start'});return}
+ if(e.target.closest('.est'))return;
+ if(e.target.closest('.detail'))return;
+ const it=e.target.closest('.item');if(!it)return;const i=+it.dataset.i;S.open=S.open===i?-1:i;draw();
+});
+$('cp').addEventListener('click',async()=>{
+ const L=B.filter(b=>SL.includes(key(b)));
+ if(!L.length){toast('Star some books first.');return}
+ const t=L.map(b=>`${b.t} by ${b.a} (${b.st}${/^\d{4}$/.test(b.y)?', '+b.y:''}): overall score ${b.tiv}, book market viability ${b.imv}, adaptation potential ${b.tcf}, reader interest ${b.ep}`).join('\n');
+ try{await navigator.clipboard.writeText(t);toast(`Copied ${L.length} ${L.length===1?'book':'books'}.`)}catch(e){toast('Copying is blocked here.')}
+});
+addEventListener('claude:export',e=>e.detail.setRows('#list',R.map(b=>({Title:b.t,Author:b.a,Aesthetic:(AEC[b.ae]||AEC.TBR).n,Status:b.st,'PD year':b.y,Format:b.f||'',Length:SZN[b.fg]||'','Overall score':b.tiv,'Book market viability':b.imv,'Adaptation potential':b.tcf,'Reader interest':b.ep,'Hidden gem':b.hg??'',Shortlisted:SL.includes(key(b))?'yes':''}))));
+{
+ const PAL=['#7d2e33','#b9803a','#3f5a8a','#4f6b45','#d9c9a8','#2b6b70','#a85d4f','#3a2b3c','#8a8072'],G='#e0a83e',Y=82;
+ let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ let x=8,o='',i=0;
+ while(x<1500){
+  const w=16+Math.round(rnd()*14),h=Math.round(48+rnd()*30),c=PAL[i%PAL.length],y=Y-h;i++;
+  o+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${c}"/><rect x="${x+w-4}" y="${y}" width="4" height="${h}" fill="#000" opacity=".18"/>`;
+  if(i%3===1)o+=`<rect x="${x}" y="${y+8}" width="${w-4}" height="3" fill="${G}"/><rect x="${x}" y="${Y-12}" width="${w-4}" height="3" fill="${G}"/>`;
+  x+=w+3;
+  if(i%11===0)x+=18;
+ }
+ o+=`<rect x="0" y="${Y}" width="1600" height="12" fill="#7a5233"/><rect x="0" y="${Y+12}" width="1600" height="6" fill="#4f3420"/>`;
+ $('deco').innerHTML=`<svg viewBox="0 0 1240 100" preserveAspectRatio="xMinYMax slice" aria-hidden="true">${o}</svg>`;
+}
+guide();
+
+fetch('books.json').then(r=>r.json()).then(d=>{
+ B=d.filter(b=>typeof b.ap!=='number'||b.ap>=MINAP);
+ for(const p of PATHS){const d=stDef(p.k),n=B.filter(b=>p.f(b)&&d.includes(b.st)).length;p.cnt=p.k==='rs'?`${n.toLocaleString()} books: public domain reprints and in-copyright collectibles`:`${n.toLocaleString()} books in the public domain`}
+ THEMES=[...new Set(B.flatMap(b=>b.th||[]))].sort();S.th=S.th.filter(t=>THEMES.includes(t));S.thx=S.thx.filter(t=>THEMES.includes(t));
+ $('q').value=S.q;$('il').checked=S.il;$('gs').checked=!!S.gs;
+ spot();draw();
+}).catch(e=>{console.error(e);$("cnt").textContent="The book list could not load. Refresh the page to try again."});
+}
+</script>
+</body>
+</html>
