@@ -342,7 +342,7 @@ const nrm=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036
 let QT=0,QC=[null,'',[]];const QW=()=>{if(QC[0]!==S.q){const q=nrm(S.q.trim());QC=[S.q,q,qw(q)]}return QC};
 function match(b,skip){
  const p=P(),[,q,ws]=QW();
- const base=S.one?key(b)===S.one:S.ids?S.ids.includes(key(b)):S.only?SL.includes(key(b)):S.au?b.a===S.au:S.sr?SRN(b.sr)===S.sr:S.jan?(b.y===String(NY)&&b.st==='PD Soon'):(p.f(b)&&(!p.st||skip==='st'||has(b,'st')));
+ const base=S.one?key(b)===S.one:S.ids?S.ids.includes(key(b)):S.only?SL.includes(key(b)):S.au?b.a===S.au:S.sr?SRK(b.sr)===SRK(S.sr):S.jan?(b.y===String(NY)&&b.st==='PD Soon'):(p.f(b)&&(!p.st||skip==='st'||has(b,'st')));
  return base&&['sz','fm','ae','th','se','sx'].every(k=>k===skip||has(b,k))&&(!S.il||b.il)&&(S.mat||S.only||S.one||S.ids||!b.mt)&&(!q||ws.every(w=>b._s.includes(w)));
 }
 function summary(k){
@@ -401,15 +401,15 @@ function controls(){
  $('head').innerHTML=`<span></span><span></span><span>Book</span><span>Format</span><span><button data-info="pd">PD year</button></span><span><button data-info="${p.main}">${NAMES[p.main]}</button></span>${p.cols.map(c=>`<span><button data-info="${c}">${NAMES[c]}</button></span>`).join('')}`;
  $('sl').textContent=`My shortlist (${SL.length})`;$('cp').hidden=!SL.length;$('sl').setAttribute('aria-pressed',S.only);
 }
-const SRN=x=>(x||'').replace(/\s*#\s*[\d.\-–]+.*$/,'').trim(),SRI=x=>{const m=/#\s*([\d.]+)/.exec(x||'');return m?parseFloat(m[1]):999};
+const SRN=x=>(x||'').replace(/\s*#\s*[\d.\-–]+.*$/,'').trim(),SRK=x=>SRN(x).toLowerCase().replace(/^the\s+/,'').replace(/[^a-z0-9]/g,''),SRI=x=>{const m=/#\s*([\d.]+)/.exec(x||'');return m?parseFloat(m[1]):999};
 const num=(b,k)=>typeof b[k]==='number'?b[k]:-1;
 function rows(){
  const p=P(),q=nrm(S.q.trim()),y=b=>{const n=parseInt(b.y);return isNaN(n)?1900:n};
  R=B.filter(b=>match(b));
  const k=S.so==='best'?p.main:S.so;
- R.sort(k==='t'?(a,b)=>a.t.localeCompare(b.t):k==='y'?(S.sr?(a,b)=>SRI(a.sr)-SRI(b.sr)||y(a)-y(b):(a,b)=>y(a)-y(b)):(a,b)=>num(b,k)-num(a,k)||num(b,'tiv')-num(a,'tiv'));
+ R.sort(k==='t'?(a,b)=>a.t.localeCompare(b.t):k==='y'?(S.sr?(a,b)=>SRI(a.sr)-SRI(b.sr)||(parseInt(a.py)||y(a)-96)-(parseInt(b.py)||y(b)-96)||y(a)-y(b):(a,b)=>y(a)-y(b)):(a,b)=>num(b,k)-num(a,k)||num(b,'tiv')-num(a,'tiv'));
  if(q){const ws=qw(q),T=new Map();for(const b of R){const x=b._k||(b._k=nrm(b.t+' '+b.a+' '+(b.sr||'')));T.set(b,x.includes(q)?0:ws.every(w=>x.includes(w))?1:2)}R.sort((a,b)=>T.get(a)-T.get(b))}
- if(S.gs&&!S.sr){const m=new Map();R=R.filter(b=>{const g=SRN(b.sr);if(!g)return true;const f=m.get(g);if(f){f._n++;return false}b._n=1;m.set(g,b);return true})}
+ if(S.gs&&!S.sr){const m=new Map();R=R.filter(b=>{const g=SRK(b.sr);if(!g)return true;const f=m.get(g);if(f){f._n++;return false}b._n=1;m.set(g,b);return true})}
 }
 const DZ=b=>{const v=b.sv;if(v==null)return '';return v>5000?'Too crowded':v<300?'Too quiet':'Just right'};
 const DZT={'Too crowded':'searched so much the market is crowded','Too quiet':'too few searches to find many buyers','Just right':'searched enough to find buyers without a crowded market'};
@@ -497,7 +497,7 @@ function focus(b){
  return `<div><h4>What matters for this path</h4><dl class="raw">${r.join('')}</dl></div>`;
 }
 function detail(b){
- return `<div class="detail">${b.sm?`<p class="sm1">${esc(b.sm)}</p>`:''}${b.mt&&b.mtn?`<p class="mtn"><b>Mature themes:</b> ${esc(b.mtn)}</p>`:''}${(x=>x?`<div><h4>Ideas for this book</h4><ul class="ideas">${x}</ul></div>`:'')(ideas(b))}
+ return `<div class="detail">${b.sm?`<p class="sm1">${esc(b.sm)}</p>`:''}${b.mt&&b.mtn?`<p class="mtn"><b>Mature themes:</b> ${esc(b.mtn)}</p>`:''}${b.tr?`<p class="mtn"><b>Translation:</b> ${esc(b.tr)}</p>`:''}${(x=>x?`<div><h4>Ideas for this book</h4><ul class="ideas">${x}</ul></div>`:'')(ideas(b))}
  ${S.p==='rs'||S.only||S.au||S.sr||S.jan?`<div><h4>All scores and the numbers behind them</h4><dl class="raw">
  ${['tiv','imv','tcf','ep','ap','rs','hg'].filter(k=>k!=='hg'||typeof b.hg==='number').map(k=>`<div><dt>${NAMES[k]}</dt><dd>${typeof b[k]==='number'?b[k].toFixed(1)+(k==='imv'&&DZ(b)?` · ${DZ(b)}: ${DZT[DZ(b)]}`:''):b[k]==='TBR'?'Not reviewed yet':k==='hg'?'Already well known':'—'}</dd></div>`).join('')}
  <div><dt>Title searches a month</dt><dd>${fmt(b.sv)}</dd></div><div><dt>Author searches a month</dt><dd>${fmt(b.ah)}</dd></div>
@@ -515,11 +515,15 @@ function pager(){
  $('pager').innerHTML=`<button class="pgb pgn" data-pg="${c-1}"${c?'':' disabled'}>‹ Previous</button>${bs.join('')}<button class="pgb pgn" data-pg="${c+1}"${c<N-1?'':' disabled'}>Next ›</button><p class="pgi">Books ${(c*50+1).toLocaleString()} to ${Math.min(R.length,c*50+50).toLocaleString()} of ${R.length.toLocaleString()}</p>`;
  $('pagerT').innerHTML=$('pager').innerHTML;
 }
-function othP(){if(!S.q.trim()||R.length>=50||S.only||S.au||S.sr||S.one||S.ids||S.jan)return'';const p0=S.p,st0=S.st,o=[];
+function pathCnt(){for(const p of PATHS){const d=stDef(p.k),n=B.filter(b=>p.f(b)&&d.includes(b.st)&&(S.mat||!b.mt)).length;p.cnt=p.k==='rs'?`${n.toLocaleString()} books: public domain reprints and in-copyright collectibles`:`${n.toLocaleString()} books in the public domain`}}
+function matN(){if(S.mat)return 0;S.mat=true;const n=B.filter(b=>b.mt&&match(b)).length;S.mat=false;return n}
+function othP(){if((S.au||S.sr)&&!S.mat){const n=matN();return n?`<div class="oth"><span>${n.toLocaleString()} more ${n===1?'book in this '+(S.sr?'series':'author’s list')+' is':'books in this '+(S.sr?'series':'author’s list')+' are'} hidden because ${n===1?'it has':'they have'} mature themes.</span><button class="btn" data-mat="1">Show ${n===1?'it':'them'}</button></div>`:''}
+ if(!S.q.trim()||R.length>=50||S.only||S.au||S.sr||S.one||S.ids||S.jan)return'';const p0=S.p,st0=S.st,o=[];
  for(const x of PATHS){if(x.k===p0)continue;S.p=x.k;S.st=(S.stp&&S.stp[x.k])||stDef(x.k);const n=B.filter(b=>match(b)).length;if(n)o.push(`<button class="btn" data-gop="${x.k}">${esc(x.n)} (${n.toLocaleString()})</button>`)}
- S.p=p0;S.st=st0;let mt='';if(!S.mat){S.mat=true;const n=B.filter(b=>b.mt&&match(b)).length;S.mat=false;if(n)mt=`<div class="oth"><span>${n.toLocaleString()} more ${n===1?'book with mature themes matches':'books with mature themes match'}. Tick “Include books with mature themes” to see ${n===1?'it':'them'}.</span></div>`}
+ S.p=p0;S.st=st0;let mt='';{const n=matN();if(n)mt=`<div class="oth"><span>${n.toLocaleString()} more ${n===1?'book with mature themes matches':'books with mature themes match'}.</span><button class="btn" data-mat="1">Show ${n===1?'it':'them'}</button></div>`}
  return mt+(o.length?`<div class="oth"><span>Matches for “${esc(S.q.trim())}” on other paths:</span>${o.join('')}</div>`:'')}
 let OTH='';
+let SCM=null;const SCN=b=>{if(!SCM||SCM.m!==S.mat){const m=new Map();for(const x of B)if(x.sr&&(S.mat||!x.mt)){const k=SRK(x.sr);m.set(k,(m.get(k)||0)+1)}SCM={m:S.mat,c:m}}return SCM.c.get(SRK(b.sr))||0};
 function draw(light){
  if(light&&R){$('sl').textContent=`My shortlist (${SL.length})`;$('cp').hidden=!SL.length}else{rows();controls();OTH=null}
  const p=P();
@@ -527,7 +531,7 @@ function draw(light){
  if(S.n<50||S.n%50)S.n=50;if(S.n-50>=R.length)S.n=50;const P0=S.n-50;
  $('list').innerHTML=R.length?R.slice(P0,S.n).map((b,j)=>{
   const i=P0+j,yr=yrTxt(b);
-  const ax=AEC[b.ae];const bd=[ax&&b.ae!=='TBR'?`<span class="bd ae" style="background:${ax.c}">${ax.n}</span>`:'',b.il?'<span class="bd il">Original illustrations</span>':'',b.mt?'<span class="bd mt">Mature themes</span>':'',b.se&&b.se!=='Evergreen'?`<span class="bd">${sei(b.se)}${esc(b.se)}</span>`:'',b.sr?`<button class="bd lnk" data-sr="${esc(SRN(b.sr))}">${S.gs&&!S.sr&&b._n>1?esc(SRN(b.sr))+' · '+b._n+' books':esc(b.sr)}</button>`:''].join('');
+  const ax=AEC[b.ae];const bd=[ax&&b.ae!=='TBR'?`<span class="bd ae" style="background:${ax.c}">${ax.n}</span>`:'',b.il?'<span class="bd il">Original illustrations</span>':'',b.mt?'<span class="bd mt">Mature themes</span>':'',b.se&&b.se!=='Evergreen'?`<span class="bd">${sei(b.se)}${esc(b.se)}</span>`:'',b.sr?`<button class="bd lnk" data-sr="${esc(SRN(b.sr))}">${S.gs&&!S.sr&&SCN(b)>1?esc(SRN(b.sr))+' · '+SCN(b)+' books':esc(b.sr)}</button>`:''].join('');
   return `<div class="item${S.open===i?' open':''}" data-i="${i}"><button class="star" data-s="${i}" aria-pressed="${SL.includes(key(b))}" aria-label="Add ${esc(b.t)} to shortlist">${STAR}</button><div class="cov" style="--c:${col(b)}" aria-hidden="true"><span>${esc((b.t.replace(/^(the|a|an)\s+/i,'')[0]||'').toUpperCase())}</span><em class="${i<3&&!S.only?'t':''}">${i+1}</em></div>
   <div class="bk"><b>${esc(b.t)}</b><span>${b.a&&b.a!=='N/A'?`<button class="lnk" data-au="${esc(b.a)}">${esc(b.a)}</button>`:esc(b.a||'')}</span>${bd?`<div class="badges">${bd}</div>`:''}</div>
   <div class="fm">${esc(b.f||SZN[b.fg])}<span>${esc(cap((b.ge||'').split(/[,;]/).slice(0,2).join(',')))}</span></div><div class="yr">${yr}</div>
@@ -586,7 +590,7 @@ $('chips').addEventListener('click',e=>{
  S.n=50;S.open=-1;draw();
 });
 $('il').addEventListener('change',()=>{S.il=$('il').checked;S.n=50;S.open=-1;draw()});
-$('mat').addEventListener('change',()=>{S.mat=$('mat').checked;S.n=50;S.open=-1;draw()});
+$('mat').addEventListener('change',()=>{S.mat=$('mat').checked;pathCnt();S.n=50;S.open=-1;draw()});
 
 $('gs').addEventListener('change',()=>{S.gs=$('gs').checked;S.n=50;S.open=-1;draw()});
 for(const pid of['pager','pagerT'])$(pid).addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(!b)return;S.n=(+b.dataset.pg+1)*50;S.open=-1;draw(true);$('cnt').scrollIntoView({behavior:'smooth',block:'start'})});
@@ -599,6 +603,7 @@ $('list').addEventListener('click',e=>{
  if(s){const k=key(R[+s.dataset.s]),i=SL.indexOf(k);i<0?SL.push(k):SL.splice(i,1);draw(!S.only);return}
  const au=e.target.closest('[data-au]'),sr=e.target.closest('[data-sr]');
  if(au||sr){if(!S.au&&!S.sr)S.prev={so:S.so,sz:S.sz,fm:S.fm,ae:S.ae,th:S.th,thx:S.thx,se:S.se,sx:S.sx,q:S.q,il:S.il};Object.assign(S,{au:au?au.dataset.au:'',sr:sr?sr.dataset.sr:'',jan:false,only:false,sz:[],fm:[],ae:[],th:[],thx:[],se:[],sx:[],q:'',il:false,so:'y',n:50,open:-1});$('q').value='';$('il').checked=false;draw();$('cnt').scrollIntoView({block:'start'});return}
+ if(e.target.closest('[data-mat]')){S.mat=true;$('mat').checked=true;pathCnt();S.open=-1;draw();return}
  const gp=e.target.closest('[data-gop]');if(gp){const pb=document.querySelector(`.path[data-p="${gp.dataset.gop}"]`);if(pb){pb.click();$('cnt').scrollIntoView({behavior:'smooth',block:'start'})}return}
  const shb=e.target.closest('[data-shb]');if(shb){const b=R[S.open];if(b)share(link({b:key(b)}),b.t);return}
  if(e.target.closest('.est'))return;
@@ -631,7 +636,7 @@ addEventListener('claude:export',e=>e.detail.setRows('#list',R.map(b=>({Title:b.
 fetch('books.json').then(r=>r.json()).then(d=>{
  B=d.filter(b=>typeof b.ap!=='number'||b.ap>=MINAP);
  for(const b of B)b.st=stNow(b);
- for(const p of PATHS){const d=stDef(p.k),n=B.filter(b=>p.f(b)&&d.includes(b.st)&&!b.mt).length;p.cnt=p.k==='rs'?`${n.toLocaleString()} books: public domain reprints and in-copyright collectibles`:`${n.toLocaleString()} books in the public domain`}
+ pathCnt();
  for(const b of B)b._s=nrm([b.t,b.a,b.sr,b.sm,b.ok,b.ge,b.f,(AEC[b.ae]||{}).n,...(b.th||[]).map(TL)].join(' '));
  for(const b of B)if(b.th)b.th=b.th.filter(t=>t!=='Romance');S.th=RMAP(S.th);S.thx=RMAP(S.thx);
  THEMES=[...new Set(B.flatMap(b=>b.th||[]))].sort();S.th=S.th.filter(t=>THEMES.includes(t));S.thx=S.thx.filter(t=>THEMES.includes(t));
