@@ -172,7 +172,7 @@ select,input[type=search]{min-height:44px;border:1px solid var(--line);backgroun
 .ideas li::before{content:"";position:absolute;left:2px;top:.55em;width:8px;height:8px;border-radius:2px;background:var(--pc)}
 .raw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;margin:0}
 .raw dt{font-size:13px;color:var(--soft)}.raw dd{margin:0;font-weight:600;font-size:15px}
-.detail .sm1{grid-column:1/-1;margin:0;font-size:17px;line-height:1.5}.detail .mtn{grid-column:1/-1;margin:0;color:var(--soft);font-size:15px}.bd.mt{background:#f3e3e0;color:#7a2a2a}.oth{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:18px 0 0;color:var(--soft);font-size:15px}.oth span{flex-basis:100%}.dact{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}.rpt{color:var(--soft);font-size:15px}.pager{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin:20px 0 0}#pagerT{margin:0 0 16px}#pagerT:empty{display:none}.pgb{min-width:44px;min-height:44px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font:inherit;font-weight:600;cursor:pointer}.pgb.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.pgb:disabled{opacity:.35;cursor:default}.pgg{color:var(--soft);padding:0 2px}.pgi{flex-basis:100%;text-align:center;color:var(--soft);font-size:14px;margin:4px 0 0}.more{display:block;margin:20px auto 0;min-height:44px;padding:10px 24px;border-radius:999px;border:1px solid var(--ink);background:none;cursor:pointer;font-weight:600}
+.detail .sm1{grid-column:1/-1;margin:0;font-size:17px;line-height:1.5}.detail .mtn{grid-column:1/-1;margin:0;color:var(--soft);font-size:15px}.bd.mt{background:#f3e3e0;color:#7a2a2a}.oth{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:18px 0 0;color:var(--soft);font-size:15px}.oth span{flex-basis:100%}.opt.zero{opacity:.5}.dact{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}.rpt{color:var(--soft);font-size:15px}.pager{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin:20px 0 0}#pagerT{margin:0 0 16px}#pagerT:empty{display:none}.pgb{min-width:44px;min-height:44px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font:inherit;font-weight:600;cursor:pointer}.pgb.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.pgb:disabled{opacity:.35;cursor:default}.pgg{color:var(--soft);padding:0 2px}.pgi{flex-basis:100%;text-align:center;color:var(--soft);font-size:14px;margin:4px 0 0}.more{display:block;margin:20px auto 0;min-height:44px;padding:10px 24px;border-radius:999px;border:1px solid var(--ink);background:none;cursor:pointer;font-weight:600}
 .more[hidden]{display:none}
 .s .w.top{color:#9a6a12;font-weight:600}
 .rd{display:block;font-weight:400;font-size:13px;color:var(--soft)}
@@ -230,7 +230,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;
 <main class="band">
  <div class="wrap tool">
   <div class="fields">
-   <label class="q">Search titles, authors, summaries and more<input id="q" type="search" placeholder="e.g. Burnett, orphan, captain ahab" autocomplete="off"></label>
+   <label class="q">Search titles, authors, summaries and more<input id="q" type="search" placeholder="e.g. Burnett, orphan, white whale" autocomplete="off"></label>
    <div class="fb" id="fbs"></div>
    <label>Sort by<select id="so"></select></label>
   </div>
@@ -330,18 +330,20 @@ const FL={
   o:()=>[['Evergreen','Evergreen','Sells all year.'],['Spring','Spring','Easter, gardens and new beginnings.'],['Summer','Summer','Holidays, the sea and the outdoors.'],['Autumn','Autumn','Harvest, back to school and autumn evenings.'],['Winter','Winter','Christmas, snow and cosy reading.']]}};
 const SEI={"Evergreen": "<path d=\"M12 2.5l-5 6.5h3l-4.5 6h4l-3.5 4.5h12L14.5 15h4L14 9h3z\"/><path d=\"M12 19.5V22\"/>", "Spring": "<circle cx=\"12\" cy=\"9\" r=\"1.8\"/><circle cx=\"12\" cy=\"5.4\" r=\"2\"/><circle cx=\"15.4\" cy=\"7.9\" r=\"2\"/><circle cx=\"14.1\" cy=\"11.9\" r=\"2\"/><circle cx=\"9.9\" cy=\"11.9\" r=\"2\"/><circle cx=\"8.6\" cy=\"7.9\" r=\"2\"/><path d=\"M12 13.9V22\"/><path d=\"M12 19c-1.5-2.2-3.5-2.6-5-2.3.4 1.8 2.6 3 5 2.3z\"/>", "Summer": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8\"/>", "Autumn": "<path d=\"M6 18C6 10 11 4.5 19.5 4c-.5 8.5-6 14-13.5 14z\"/><path d=\"M6 18l8-8M10 14h3.5M10 14v-3.5\"/><path d=\"M4 20l2-2\"/>", "Winter": "<path d=\"M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7\"/><path d=\"M9.5 3.8L12 5.6l2.5-1.8M9.5 20.2L12 18.4l2.5 1.8M4.3 10.2l2.8.3 1.1-2.8M19.7 13.8l-2.8-.3-1.1 2.8M4.3 13.8l2.8-.3 1.1 2.8M19.7 10.2l-2.8.3-1.1-2.8\"/>"},sei=v=>SEI[v]?`<svg class="sei" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SEI[v]}</svg>`:'';
 let THEMES=[];
-const TGROUPS=[['Faith',['Faith','Bible stories','Virtue & character','Redemption & second chances']],['Adventure and history',['Adventure','Sea & ships','Frontier & westerns','Knights & medieval','History']],['Fantasy and wonder',['Fantasy & fairy tale','Fairies','Enchantment & curses','Dragons & mythic creatures','Mermaids & sea folk','Science fiction','Superheroes']],['People and relationships',['Family','Coming of age','Friendship','Small-town life','Humour','Rags to riches & underdog']],['Romance',['Romance','Romance: At the heart','Romance: Strong subplot','Romance: Light touch']],['Animals and nature',['Animals','Animal lead','Horses & ponies','Dogs','Nature & countryside']],['Mystery and shadows',['Mystery & detective','Gothic','Ghosts & supernatural','Horror']],['Verse',['Poetry & song']]];
-const TLAB={'Romance':'All romance','Romance: At the heart':'Romance as the main plot','Romance: Strong subplot':'Romance as a subplot','Romance: Light touch':'A light touch of romance','Animals':'Animal characters','Animal lead':'Animal as the main character','Faith':'Christian faith','Virtue & character':'Virtue and good character','Nature & countryside':'Nature and countryside'};
+const TGROUPS=[['Faith',['Faith','Bible stories','Virtue & character','Redemption & second chances']],['Adventure and history',['Adventure','Sea & ships','Frontier & westerns','Knights & medieval','History']],['Fantasy and wonder',['Fantasy & fairy tale','Fairies','Enchantment & curses','Dragons & mythic creatures','Mermaids & sea folk','Science fiction','Superheroes']],['People and relationships',['Family','Coming of age','Friendship','Small-town life','Humour','Rags to riches & underdog']],['Romance',['Romance: At the heart','Romance: Strong subplot','Romance: Light touch']],['Animals and nature',['Animals','Animal lead','Horses & ponies','Dogs','Nature & countryside']],['Mystery and shadows',['Mystery & detective','Gothic','Ghosts & supernatural','Horror']],['Verse',['Poetry & song']]];
+const RSUB=['Romance: At the heart','Romance: Strong subplot','Romance: Light touch'],RMAP=a=>[...new Set((a||[]).flatMap(t=>t==='Romance'?RSUB:[t]))];
+const TLAB={'Romance: At the heart':'Romance as the main plot','Romance: Strong subplot':'Romance as a subplot','Romance: Light touch':'A light touch of romance','Animals':'Animal characters','Animal lead':'Animal as the main character','Faith':'Christian faith','Virtue & character':'Virtue and good character','Nature & countryside':'Nature and countryside'};
 const TL=v=>TLAB[v]||v;
 const themeOpts=()=>{const o=[],seen=new Set();for(const[g,ts]of TGROUPS){const t=ts.filter(x=>THEMES.includes(x));if(!t.length)continue;o.push(['#',g]);for(const x of t){o.push([x,TL(x),'']);seen.add(x)}}const rest=THEMES.filter(x=>!seen.has(x));if(rest.length){o.push(['#','Other']);rest.forEach(x=>o.push([x,x,'']))}return o};
 const fieldOf=(b,k)=>k==='sx'?(b.sr?'in':'solo'):k==='fm'?FMG(b.f):k==='st'?b.st:k==='sz'?b.fg:k==='ae'?(b.ae||'TBR'):k==='se'?b.se:null;
 const has=(b,k)=>k==='th'?((!S.th.length||(b.th||[]).some(t=>S.th.includes(t)))&&!(b.th||[]).some(t=>S.thx.includes(t))):(!S[k].length||S[k].includes(fieldOf(b,k)));
 const qw=q=>q.split(/\s+/).filter(Boolean);
 const nrm=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,'');
+let QT=0,QC=[null,'',[]];const QW=()=>{if(QC[0]!==S.q){const q=nrm(S.q.trim());QC=[S.q,q,qw(q)]}return QC};
 function match(b,skip){
- const p=P(),q=nrm(S.q.trim());
+ const p=P(),[,q,ws]=QW();
  const base=S.one?key(b)===S.one:S.ids?S.ids.includes(key(b)):S.only?SL.includes(key(b)):S.au?b.a===S.au:S.sr?SRN(b.sr)===S.sr:S.jan?(b.y===String(NY)&&b.st==='PD Soon'):(p.f(b)&&(!p.st||skip==='st'||has(b,'st')));
- return base&&['sz','fm','ae','th','se','sx'].every(k=>k===skip||has(b,k))&&(!S.il||b.il)&&(S.mat||S.only||S.one||S.ids||!b.mt)&&(!q||qw(q).every(w=>b._s.includes(w)));
+ return base&&['sz','fm','ae','th','se','sx'].every(k=>k===skip||has(b,k))&&(!S.il||b.il)&&(S.mat||S.only||S.one||S.ids||!b.mt)&&(!q||ws.every(w=>b._s.includes(w)));
 }
 function summary(k){
  const v=S[k],o=FL[k].o();
@@ -362,7 +364,7 @@ function renderF(){
  for(const b of base){if(k==='th')for(const t of b.th||[])c[t]=(c[t]||0)+1;else{const v=fieldOf(b,k);c[v]=(c[v]||0)+1}}
  const n=B.filter(b=>match(b)).length,po=document.querySelector('#fdb .opts'),sc=po&&po.dataset.k===k?po.scrollTop:0;
  $('fdb').innerHTML=`<div class="fdh"><h3 id="fdt">${f.n}</h3><p>${f.d}</p></div>
- <div class="opts${f.grid?' grid':''}" data-k="${k}" role="group" aria-label="${f.n}">${f.o().map(([v,nm,d,sw])=>v==='#'?`<h4 class="og">${esc(nm)}</h4>`:`<button class="opt${/^Romance: /.test(v)?' sub':''}" role="checkbox" data-v="${esc(v)}" aria-checked="${k==='th'&&S.thx.includes(v)?'mixed':S[k].includes(v)}"><span class="bx"></span><b>${sw?`<span class="swb" style="background:${sw}"></span>`:''}${k==='se'?sei(v):''}${esc(nm)}</b><em>${(c[v]||0).toLocaleString()}</em>${d?`<small>${esc(d)}</small>`:''}</button>`).join('')}</div>
+ <div class="opts${f.grid?' grid':''}" data-k="${k}" role="group" aria-label="${f.n}">${f.o().map(([v,nm,d,sw])=>v==='#'?`<h4 class="og">${esc(nm)}</h4>`:`<button class="opt${!c[v]&&!S[k].includes(v)&&!(k==='th'&&S.thx.includes(v))?' zero':''}" role="checkbox" data-v="${esc(v)}" aria-checked="${k==='th'&&S.thx.includes(v)?'mixed':S[k].includes(v)}"><span class="bx"></span><b>${sw?`<span class="swb" style="background:${sw}"></span>`:''}${k==='se'?sei(v):''}${esc(nm)}</b><em>${(c[v]||0).toLocaleString()}</em>${d?`<small>${esc(d)}</small>`:''}</button>`).join('')}</div>
  <div class="fdf"><span class="fsel"><button class="clear" id="fall">Select all</button><button class="clear" id="fclr">Clear</button></span><button class="done" id="fdn">Show ${n.toLocaleString()} ${n===1?'book':'books'}</button></div>`;
  const no=document.querySelector('#fdb .opts');if(no)no.scrollTop=sc;
 }
@@ -395,7 +397,7 @@ function controls(){
 
  fbtns();chips();
  $('wl').textContent=p.k==='rs'&&!S.sz.length&&!S.jan?WL.rs:'';
- $('so').innerHTML=SORTS.map(([k,n])=>`<option value="${k}"${S.so===k?' selected':''}>${k==='best'?'Best match':n}</option>`).join('');
+ $('so').innerHTML=SORTS.map(([k,n])=>`<option value="${k}"${S.so===k?' selected':''}>${k==='best'?(S.q.trim()?'Best match':'Top picks'):n}</option>`).join('');
  $('head').innerHTML=`<span></span><span></span><span>Book</span><span>Format</span><span><button data-info="pd">PD year</button></span><span><button data-info="${p.main}">${NAMES[p.main]}</button></span>${p.cols.map(c=>`<span><button data-info="${c}">${NAMES[c]}</button></span>`).join('')}`;
  $('sl').textContent=`My shortlist (${SL.length})`;$('cp').hidden=!SL.length;$('sl').setAttribute('aria-pressed',S.only);
 }
@@ -406,7 +408,7 @@ function rows(){
  R=B.filter(b=>match(b));
  const k=S.so==='best'?p.main:S.so;
  R.sort(k==='t'?(a,b)=>a.t.localeCompare(b.t):k==='y'?(S.sr?(a,b)=>SRI(a.sr)-SRI(b.sr)||y(a)-y(b):(a,b)=>y(a)-y(b)):(a,b)=>num(b,k)-num(a,k)||num(b,'tiv')-num(a,'tiv'));
- if(q){const t=b=>nrm(b.t+' '+b.a+' '+(b.sr||'')).includes(q)?0:qw(q).every(w=>nrm(b.t+' '+b.a+' '+(b.sr||'')).includes(w))?1:2;R.sort((a,b)=>t(a)-t(b))}
+ if(q){const ws=qw(q),T=new Map();for(const b of R){const x=b._k||(b._k=nrm(b.t+' '+b.a+' '+(b.sr||'')));T.set(b,x.includes(q)?0:ws.every(w=>x.includes(w))?1:2)}R.sort((a,b)=>T.get(a)-T.get(b))}
  if(S.gs&&!S.sr){const m=new Map();R=R.filter(b=>{const g=SRN(b.sr);if(!g)return true;const f=m.get(g);if(f){f._n++;return false}b._n=1;m.set(g,b);return true})}
 }
 const DZ=b=>{const v=b.sv;if(v==null)return '';return v>5000?'Too crowded':v<300?'Too quiet':'Just right'};
@@ -513,12 +515,13 @@ function pager(){
  $('pager').innerHTML=`<button class="pgb pgn" data-pg="${c-1}"${c?'':' disabled'}>‹ Previous</button>${bs.join('')}<button class="pgb pgn" data-pg="${c+1}"${c<N-1?'':' disabled'}>Next ›</button><p class="pgi">Books ${(c*50+1).toLocaleString()} to ${Math.min(R.length,c*50+50).toLocaleString()} of ${R.length.toLocaleString()}</p>`;
  $('pagerT').innerHTML=$('pager').innerHTML;
 }
-function othP(){if(!S.q.trim()||S.only||S.au||S.sr||S.one||S.ids||S.jan)return'';const p0=S.p,st0=S.st,o=[];
+function othP(){if(!S.q.trim()||R.length>=50||S.only||S.au||S.sr||S.one||S.ids||S.jan)return'';const p0=S.p,st0=S.st,o=[];
  for(const x of PATHS){if(x.k===p0)continue;S.p=x.k;S.st=(S.stp&&S.stp[x.k])||stDef(x.k);const n=B.filter(b=>match(b)).length;if(n)o.push(`<button class="btn" data-gop="${x.k}">${esc(x.n)} (${n.toLocaleString()})</button>`)}
  S.p=p0;S.st=st0;let mt='';if(!S.mat){S.mat=true;const n=B.filter(b=>b.mt&&match(b)).length;S.mat=false;if(n)mt=`<div class="oth"><span>${n.toLocaleString()} more ${n===1?'book with mature themes matches':'books with mature themes match'}. Tick “Include books with mature themes” to see ${n===1?'it':'them'}.</span></div>`}
  return mt+(o.length?`<div class="oth"><span>Matches for “${esc(S.q.trim())}” on other paths:</span>${o.join('')}</div>`:'')}
-function draw(){
- rows();controls();
+let OTH='';
+function draw(light){
+ if(light&&R){$('sl').textContent=`My shortlist (${SL.length})`;$('cp').hidden=!SL.length}else{rows();controls();OTH=null}
  const p=P();
  $('cnt').innerHTML=`<strong>${R.length.toLocaleString()}</strong> ${R.length===1?'book':'books'}${S.ids?' shared with you':S.only?' in your shortlist':S.au?' by '+esc(S.au):S.sr?' in '+esc(S.sr):''}`;
  if(S.n<50||S.n%50)S.n=50;if(S.n-50>=R.length)S.n=50;const P0=S.n-50;
@@ -529,7 +532,7 @@ function draw(){
   <div class="bk"><b>${esc(b.t)}</b><span>${b.a&&b.a!=='N/A'?`<button class="lnk" data-au="${esc(b.a)}">${esc(b.a)}</button>`:esc(b.a||'')}</span>${bd?`<div class="badges">${bd}</div>`:''}</div>
   <div class="fm">${esc(b.f||SZN[b.fg])}<span>${esc(cap((b.ge||'').split(/[,;]/).slice(0,2).join(',')))}</span></div><div class="yr">${yr}</div>
   <div class="scores">${cell(b,p.main,'main s1',NAMES[p.main])}${p.cols.map((c,j)=>cell(b,c,'s'+(j+2),NAMES[c])).join('')}</div></div>${S.open===i?detail(b):''}`}).join(''):`<p class="empty">${S.only?'Your shortlist is empty. Tap the star next to any book to add it.':(S.au||S.sr?'No books for this author or series match. Tap Clear all to go back.':'No books match these filters. Try another length or status.')}</p>`;
- $('list').insertAdjacentHTML('beforeend',othP());
+ if(OTH===null)OTH=othP();$('list').insertAdjacentHTML('beforeend',OTH);
  pager();
  save();
 }
@@ -575,7 +578,8 @@ Object.assign(S,{au:'',sr:''});
  if(c){const i=R.findIndex(b=>key(b)===c.dataset.k);S.open=i;draw()}
  $('cnt').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
 });
-$('q').addEventListener('input',()=>{S.q=$('q').value;S.n=50;S.open=-1;draw()});
+$('q').addEventListener('input',()=>{clearTimeout(QT);QT=setTimeout(()=>{S.q=$('q').value;S.n=50;S.open=-1;draw()},180)});
+$('q').addEventListener('search',()=>{clearTimeout(QT);S.q=$('q').value;S.n=50;S.open=-1;draw()});
 $('chips').addEventListener('click',e=>{
  if(e.target.closest('#clr')){const pv=S.prev;Object.assign(S,{sz:[],fm:[],ae:[],th:[],thx:[],se:[],sx:[],q:'',il:false,jan:false,au:'',sr:'',one:'',ids:null});if(pv)S.so=pv.so;S.prev=null;$('q').value='';$('il').checked=false}
  else{const c=e.target.closest('.chip');if(!c)return;const [k,v]=c.dataset.c.split('|');if(k==='one'||k==='ids'){S.one='';S.ids=null;S.open=-1}else if(k==='il'){S.il=false;$('il').checked=false}else if(k==='jan')S.jan=false;else if(k==='au'||k==='sr'){S.au='';S.sr='';back()}else if(k==='q'){S.q='';$('q').value=''}else S[k]=S[k].filter(x=>x!==v)}
@@ -585,21 +589,21 @@ $('il').addEventListener('change',()=>{S.il=$('il').checked;S.n=50;S.open=-1;dra
 $('mat').addEventListener('change',()=>{S.mat=$('mat').checked;S.n=50;S.open=-1;draw()});
 
 $('gs').addEventListener('change',()=>{S.gs=$('gs').checked;S.n=50;S.open=-1;draw()});
-for(const pid of['pager','pagerT'])$(pid).addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(!b)return;S.n=(+b.dataset.pg+1)*50;S.open=-1;draw();$('cnt').scrollIntoView({behavior:'smooth',block:'start'})});
+for(const pid of['pager','pagerT'])$(pid).addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(!b)return;S.n=(+b.dataset.pg+1)*50;S.open=-1;draw(true);$('cnt').scrollIntoView({behavior:'smooth',block:'start'})});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-info]');if(b&&!e.target.closest('#fd')){e.stopPropagation();info(b.dataset.info)}},true);
 $('hs').addEventListener('click',()=>info('about'));
 document.addEventListener('click',e=>{const a=e.target.closest('.abt');if(a){e.preventDefault();info(a.dataset.k)}});
 $('sl').addEventListener('click',()=>{S.only=!S.only;S.one='';S.ids=null;S.jan=false;S.open=-1;draw()});
 $('list').addEventListener('click',e=>{
  const s=e.target.closest('.star');
- if(s){const k=key(R[+s.dataset.s]),i=SL.indexOf(k);i<0?SL.push(k):SL.splice(i,1);draw();return}
+ if(s){const k=key(R[+s.dataset.s]),i=SL.indexOf(k);i<0?SL.push(k):SL.splice(i,1);draw(!S.only);return}
  const au=e.target.closest('[data-au]'),sr=e.target.closest('[data-sr]');
  if(au||sr){if(!S.au&&!S.sr)S.prev={so:S.so,sz:S.sz,fm:S.fm,ae:S.ae,th:S.th,thx:S.thx,se:S.se,sx:S.sx,q:S.q,il:S.il};Object.assign(S,{au:au?au.dataset.au:'',sr:sr?sr.dataset.sr:'',jan:false,only:false,sz:[],fm:[],ae:[],th:[],thx:[],se:[],sx:[],q:'',il:false,so:'y',n:50,open:-1});$('q').value='';$('il').checked=false;draw();$('cnt').scrollIntoView({block:'start'});return}
  const gp=e.target.closest('[data-gop]');if(gp){const pb=document.querySelector(`.path[data-p="${gp.dataset.gop}"]`);if(pb){pb.click();$('cnt').scrollIntoView({behavior:'smooth',block:'start'})}return}
  const shb=e.target.closest('[data-shb]');if(shb){const b=R[S.open];if(b)share(link({b:key(b)}),b.t);return}
  if(e.target.closest('.est'))return;
  if(e.target.closest('.detail'))return;
- const it=e.target.closest('.item');if(!it)return;const i=+it.dataset.i;S.open=S.open===i?-1:i;draw();
+ const it=e.target.closest('.item');if(!it)return;const i=+it.dataset.i;S.open=S.open===i?-1:i;draw(true);
 });
 $('shl').addEventListener('click',()=>share(link(),'Public Domain Book Finder'));
 $('cp').addEventListener('click',async()=>{
@@ -629,8 +633,9 @@ fetch('books.json').then(r=>r.json()).then(d=>{
  for(const b of B)b.st=stNow(b);
  for(const p of PATHS){const d=stDef(p.k),n=B.filter(b=>p.f(b)&&d.includes(b.st)&&!b.mt).length;p.cnt=p.k==='rs'?`${n.toLocaleString()} books: public domain reprints and in-copyright collectibles`:`${n.toLocaleString()} books in the public domain`}
  for(const b of B)b._s=nrm([b.t,b.a,b.sr,b.sm,b.ok,b.ge,b.f,(AEC[b.ae]||{}).n,...(b.th||[]).map(TL)].join(' '));
+ for(const b of B)if(b.th)b.th=b.th.filter(t=>t!=='Romance');S.th=RMAP(S.th);S.thx=RMAP(S.thx);
  THEMES=[...new Set(B.flatMap(b=>b.th||[]))].sort();S.th=S.th.filter(t=>THEMES.includes(t));S.thx=S.thx.filter(t=>THEMES.includes(t));
- fromHash();
+ fromHash();S.th=RMAP(S.th);S.thx=RMAP(S.thx);
  $('q').value=S.q;$('il').checked=S.il;$('gs').checked=!!S.gs;$('mat').checked=!!S.mat;$('matl').hidden=!B.some(b=>b.mt);
  spot();draw();
 }).catch(e=>{console.error(e);$("cnt").textContent="The book list could not load. Refresh the page to try again."});
